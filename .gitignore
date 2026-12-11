@@ -1,0 +1,26 @@
+# --- Claves y secretos: NUNCA se suben a git ---
+.env
+.env.*
+# Excepción: la plantilla sin valores reales sí se sube
+!.env.example
+
+# --- Dependencias (se recuperan con "npm install") ---
+node_modules/
+
+# --- Resultado de compilar (se recupera con "npm run build") ---
+dist/
+www/
+.angular/
+*.tsbuildinfo
+
+# --- Informes de los tests ---
+coverage/
+
+# --- Archivos de registro ---
+*.log
+
+# --- Archivos del editor y del sistema operativo ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
