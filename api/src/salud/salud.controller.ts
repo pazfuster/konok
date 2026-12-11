@@ -1,7 +1,9 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import { Publico } from '../auth/publico.decorator';
 
 // Endpoint de prueba: GET /salud dice si la API y la base de datos funcionan.
+@Publico()
 @Controller('salud')
 export class SaludController {
   // Nest nos da la conexión ya creada (inyección de dependencias)

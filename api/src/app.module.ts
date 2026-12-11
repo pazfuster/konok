@@ -1,6 +1,11 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from './auth/auth.module';
+import { JwtGuard } from './auth/jwt.guard';
+import { comprobarEntorno } from './config/comprobar-entorno';
 import { Grupo } from './grupos/grupo.entity';
 import { Invitacion } from './grupos/invitacion.entity';
 import { Miembro } from './grupos/miembro.entity';
@@ -10,12 +15,16 @@ import { Quedada } from './quedadas/quedada.entity';
 import { Respuesta } from './quedadas/respuesta.entity';
 import { SaludController } from './salud/salud.controller';
 import { Usuaria } from './usuarias/usuaria.entity';
+import { UsuariasModule } from './usuarias/usuarias.module';
 
 // Módulo principal: reúne todas las piezas de la API.
 @Module({
   imports: [
     // Lee el archivo .env y lo pone a disposición de toda la aplicación
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({ isGlobal: true, validate: comprobarEntorno }),
+
+    // Máximo 100 peticiones por minuto desde la misma dirección IP
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
 
     // Conecta TypeORM con PostgreSQL.
     // Es "Async" porque necesita que antes se haya leído el .env.
@@ -40,7 +49,15 @@ import { Usuaria } from './usuarias/usuaria.entity';
         synchronize: config.get<string>('NODE_ENV') !== 'production',
       }),
     }),
+
+    UsuariasModule,
+    AuthModule,
   ],
   controllers: [SaludController],
+  // Guards globales: se aplican a todos los endpoints, en este orden
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: JwtGuard },
+  ],
 })
 export class AppModule {}
