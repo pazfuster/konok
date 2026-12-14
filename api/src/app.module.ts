@@ -11,6 +11,7 @@ import { Invitacion } from './grupos/invitacion.entity';
 import { Miembro } from './grupos/miembro.entity';
 import { Actividad } from './horario/actividad.entity';
 import { FranjaOcupada } from './horario/franja-ocupada.entity';
+import { HorarioModule } from './horario/horario.module';
 import { Quedada } from './quedadas/quedada.entity';
 import { Respuesta } from './quedadas/respuesta.entity';
 import { SaludController } from './salud/salud.controller';
@@ -52,6 +53,7 @@ import { UsuariasModule } from './usuarias/usuarias.module';
 
     UsuariasModule,
     AuthModule,
+    HorarioModule,
   ],
   controllers: [SaludController],
   // Guards globales: se aplican a todos los endpoints, en este orden

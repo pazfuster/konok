@@ -3,6 +3,7 @@ import {
   Column,
   Entity,
   Index,
+  JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
   Unique,
@@ -14,7 +15,7 @@ import { Actividad } from './actividad.entity';
 // Lo que no está guardado aquí se considera tiempo libre.
 @Entity('franjas_ocupadas')
 // Una usuaria no puede tener dos veces la misma franja
-@Unique(['usuaria', 'diaSemana', 'minutoInicio'])
+@Unique(['usuariaId', 'diaSemana', 'minutoInicio'])
 // Reglas que comprueba la propia base de datos
 @Check('"diaSemana" BETWEEN 1 AND 7')
 @Check('"minutoInicio" BETWEEN 480 AND 1410 AND "minutoInicio" % 30 = 0')
@@ -30,10 +31,19 @@ export class FranjaOcupada {
   @Column({ type: 'smallint' })
   minutoInicio: number;
 
+  // La columna con el id, para leerla sin cargar la actividad entera
   @Index()
+  @Column('uuid')
+  actividadId: string;
+
   @ManyToOne(() => Actividad, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'actividadId' })
   actividad: Actividad;
 
+  @Column('uuid')
+  usuariaId: string;
+
   @ManyToOne(() => Usuaria, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'usuariaId' })
   usuaria: Usuaria;
 }

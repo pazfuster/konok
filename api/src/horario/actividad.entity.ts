@@ -2,6 +2,7 @@ import {
   Column,
   Entity,
   Index,
+  JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
@@ -23,6 +24,10 @@ export class Actividad {
   // Muchas actividades pertenecen a una usuaria (N:1).
   // CASCADE: si se borra la usuaria, se borran sus actividades.
   @Index()
+  @Column('uuid')
+  usuariaId: string;
+
   @ManyToOne(() => Usuaria, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'usuariaId' })
   usuaria: Usuaria;
 }
