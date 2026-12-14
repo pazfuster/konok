@@ -33,6 +33,7 @@ export class ActividadModalComponent implements OnInit {
   // Los rellena ModalController (componentProps).
   @Input() actividad?: Actividad;
   @Input() nombreInicial = '';
+  @Input() coloresUsados: string[] = [];
 
   readonly paleta = PALETA;
   readonly nombre = signal('');
@@ -40,7 +41,15 @@ export class ActividadModalComponent implements OnInit {
 
   ngOnInit() {
     this.nombre.set(this.actividad?.nombre ?? this.nombreInicial);
-    this.color.set(this.actividad?.color ?? PALETA[Math.floor(Math.random() * PALETA.length)]);
+    this.color.set(this.actividad?.color ?? this.primerColorLibre());
+  }
+
+  // El primer color de la paleta que no tenga otra actividad.
+  // Si ya se han usado todos, vuelve a empezar por el principio.
+  private primerColorLibre() {
+    const usados = this.coloresUsados.map((c) => c.toUpperCase());
+    const libre = PALETA.find((c) => !usados.includes(c));
+    return libre ?? PALETA[this.coloresUsados.length % PALETA.length];
   }
 
   cancelar() {

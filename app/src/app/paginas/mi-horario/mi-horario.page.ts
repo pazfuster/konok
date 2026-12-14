@@ -199,7 +199,9 @@ export class MiHorarioPage implements ViewWillEnter {
   }
 
   async nueva(nombreInicial = '') {
-    const resultado = await this.abrirModal({ nombreInicial });
+    // Le pasamos los colores ya usados para que proponga uno distinto
+    const coloresUsados = this.actividades().map((a) => a.color);
+    const resultado = await this.abrirModal({ nombreInicial, coloresUsados });
     if (resultado?.accion !== 'guardar') return;
     try {
       const creada = await this.api.crearActividad({ nombre: resultado.nombre, color: resultado.color });
@@ -214,7 +216,11 @@ export class MiHorarioPage implements ViewWillEnter {
     const resultado = await this.abrirModal({ actividad });
     try {
       if (resultado?.accion === 'guardar') {
-        const cambiada = await this.api.cambiarActividad(actividad.id, resultado);
+        // Solo nombre y color: la API rechaza cualquier campo que no espera
+        const cambiada = await this.api.cambiarActividad(actividad.id, {
+          nombre: resultado.nombre,
+          color: resultado.color,
+        });
         this.actividades.update((lista) => lista.map((a) => (a.id === cambiada.id ? cambiada : a)));
       } else if (resultado?.accion === 'borrar') {
         const seguro = await this.avisos.confirmar(
@@ -236,7 +242,7 @@ export class MiHorarioPage implements ViewWillEnter {
     }
   }
 
-  private async abrirModal(props: { actividad?: Actividad; nombreInicial?: string }) {
+  private async abrirModal(props: { actividad?: Actividad; nombreInicial?: string; coloresUsados?: string[] }) {
     const modal = await this.modales.create({ component: ActividadModalComponent, componentProps: props });
     await modal.present();
     const { data } = await modal.onWillDismiss<ResultadoActividad>();
