@@ -1,0 +1,177 @@
+import {
+  calcularHuecos,
+  DatosCalculo,
+  lunesDeLaSemana,
+  sumarDias,
+} from './calcular-huecos';
+
+// Lunes 14 de diciembre de 2026 a las 0:00: todavía no ha pasado ninguna franja
+const LUNES = '2026-12-14';
+
+// Prepara los datos con valores por defecto, cambiando solo lo que indique cada test
+function datos(cambios: Partial<DatosCalculo> = {}): DatosCalculo {
+  return {
+    ahora: { fecha: LUNES, minuto: 0 },
+    ocupadas: new Set(),
+    bloqueadas: new Set(),
+    duracionMinima: 30,
+    ...cambios,
+  };
+}
+
+// Los huecos de una fecha concreta
+function huecosDe(fecha: string, d: DatosCalculo) {
+  const dias = calcularHuecos(d).flatMap((s) => s.dias);
+  return dias.find((dia) => dia.fecha === fecha)!.huecos;
+}
+
+const DIA_ENTERO = [{ inicio: 480, fin: 1440 }];
+
+describe('calcularHuecos', () => {
+  describe('las semanas', () => {
+    it('devuelve 4 semanas de lunes a domingo', () => {
+      const semanas = calcularHuecos(datos());
+      expect(semanas).toHaveLength(4);
+      expect(semanas.map((s) => s.inicio)).toEqual([
+        '2026-12-14',
+        '2026-12-21',
+        '2026-12-28',
+        '2027-01-04', // cambia de año sin problemas
+      ]);
+      for (const semana of semanas) {
+        expect(semana.dias.map((d) => d.diaSemana)).toEqual([
+          1, 2, 3, 4, 5, 6, 7,
+        ]);
+      }
+    });
+
+    it('si hoy es domingo, la semana actual empezó el lunes anterior', () => {
+      const semanas = calcularHuecos(
+        datos({ ahora: { fecha: '2026-12-20', minuto: 0 } }),
+      );
+      expect(semanas[0].inicio).toBe('2026-12-14');
+    });
+  });
+
+  describe('las franjas ocupadas', () => {
+    it('si nadie tiene nada, todo el día de 8:00 a 24:00 es un hueco', () => {
+      expect(huecosDe(LUNES, datos())).toEqual(DIA_ENTERO);
+    });
+
+    it('una franja ocupada parte el día en dos huecos', () => {
+      // Alguien tiene ocupado el lunes de 10:00 a 10:30
+      const d = datos({ ocupadas: new Set(['1-600']) });
+      expect(huecosDe(LUNES, d)).toEqual([
+        { inicio: 480, fin: 600 },
+        { inicio: 630, fin: 1440 },
+      ]);
+    });
+
+    it('la semana tipo se repite todas las semanas', () => {
+      const d = datos({ ocupadas: new Set(['1-480']) });
+      for (const lunes of [
+        '2026-12-14',
+        '2026-12-21',
+        '2026-12-28',
+        '2027-01-04',
+      ]) {
+        expect(huecosDe(lunes, d)).toEqual([{ inicio: 510, fin: 1440 }]);
+      }
+      // y no afecta a otros días
+      expect(huecosDe('2026-12-15', d)).toEqual(DIA_ENTERO);
+    });
+
+    it('si una persona ocupa la mañana y otra la tarde, solo queda el mediodía', () => {
+      const ocupadas = new Set<string>();
+      for (let m = 480; m < 780; m += 30) ocupadas.add(`3-${m}`); // 8:00-13:00
+      for (let m = 900; m < 1440; m += 30) ocupadas.add(`3-${m}`); // 15:00-24:00
+      expect(huecosDe('2026-12-16', datos({ ocupadas }))).toEqual([
+        { inicio: 780, fin: 900 },
+      ]);
+    });
+
+    it('si alguien lo tiene todo ocupado, no hay huecos', () => {
+      const ocupadas = new Set<string>();
+      for (let m = 480; m < 1440; m += 30) ocupadas.add(`2-${m}`);
+      expect(huecosDe('2026-12-15', datos({ ocupadas }))).toEqual([]);
+    });
+
+    it('la última franja (23:30) también cuenta', () => {
+      const d = datos({ ocupadas: new Set(['1-1410']) });
+      expect(huecosDe(LUNES, d)).toEqual([{ inicio: 480, fin: 1410 }]);
+    });
+  });
+
+  describe('las quedadas', () => {
+    it('una franja bloqueada solo afecta a esa fecha', () => {
+      const d = datos({
+        bloqueadas: new Set(['2026-12-21-600', '2026-12-21-630']),
+      });
+      expect(huecosDe('2026-12-21', d)).toEqual([
+        { inicio: 480, fin: 600 },
+        { inicio: 660, fin: 1440 },
+      ]);
+      expect(huecosDe('2026-12-28', d)).toEqual(DIA_ENTERO);
+    });
+  });
+
+  describe('las horas que ya han pasado', () => {
+    it('no cuentan los días anteriores a hoy', () => {
+      const d = datos({ ahora: { fecha: '2026-12-16', minuto: 0 } });
+      expect(huecosDe('2026-12-14', d)).toEqual([]);
+      expect(huecosDe('2026-12-15', d)).toEqual([]);
+      expect(huecosDe('2026-12-16', d)).toEqual(DIA_ENTERO);
+    });
+
+    it('hoy solo cuentan las franjas que aún no han empezado', () => {
+      // Son las 10:10: la franja de 10:00 ya ha empezado
+      const d = datos({ ahora: { fecha: LUNES, minuto: 610 } });
+      expect(huecosDe(LUNES, d)).toEqual([{ inicio: 630, fin: 1440 }]);
+    });
+
+    it('a las 10:00 en punto, la franja de 10:00 todavía cuenta', () => {
+      const d = datos({ ahora: { fecha: LUNES, minuto: 600 } });
+      expect(huecosDe(LUNES, d)).toEqual([{ inicio: 600, fin: 1440 }]);
+    });
+
+    it('a las 23:45 ya no queda nada hoy', () => {
+      const d = datos({ ahora: { fecha: LUNES, minuto: 1425 } });
+      expect(huecosDe(LUNES, d)).toEqual([]);
+    });
+  });
+
+  describe('la duración mínima', () => {
+    // Huecos del lunes: 8:00-8:30 (30 min), 9:00-10:00 (1 h) y 13:00-24:00 (11 h)
+    const ocupadas = new Set(['1-510']);
+    for (let m = 600; m < 780; m += 30) ocupadas.add(`1-${m}`);
+
+    it.each([
+      [30, [480, 540, 780]],
+      [60, [540, 780]],
+      [120, [780]],
+      [180, [780]],
+    ])(
+      'con %i minutos quedan los huecos que empiezan en %j',
+      (minima, inicios) => {
+        const huecos = huecosDe(
+          LUNES,
+          datos({ ocupadas, duracionMinima: minima }),
+        );
+        expect(huecos.map((h) => h.inicio)).toEqual(inicios);
+      },
+    );
+  });
+});
+
+describe('fechas', () => {
+  it('sumarDias cruza meses y años', () => {
+    expect(sumarDias('2026-12-30', 3)).toBe('2027-01-02');
+    expect(sumarDias('2028-02-28', 1)).toBe('2028-02-29'); // año bisiesto
+  });
+
+  it('lunesDeLaSemana', () => {
+    expect(lunesDeLaSemana('2026-12-14')).toBe('2026-12-14'); // lunes
+    expect(lunesDeLaSemana('2026-12-17')).toBe('2026-12-14'); // jueves
+    expect(lunesDeLaSemana('2027-01-03')).toBe('2026-12-28'); // domingo
+  });
+});
