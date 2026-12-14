@@ -1,0 +1,81 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/entrar" text="Volver" />
+    </ion-buttons>
+    <ion-title>Privacidad</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <article class="texto">
+    <h1>Política de privacidad</h1>
+    <p class="suave">Última actualización: {{ actualizada }}</p>
+
+    <p>
+      KONOK sirve para encontrar huecos libres en común con tu gente <strong>sin enseñar tu horario a nadie</strong>.
+      Por eso guardamos lo mínimo y nadie más que tú ve tus actividades.
+    </p>
+
+    <h2>Quién es responsable</h2>
+    <p>
+      {{ responsable }}, como proyecto de fin de ciclo (2º DAM). Para cualquier duda sobre tus datos: {{ contacto }}.
+    </p>
+
+    <h2>Qué datos guardamos</h2>
+    <ul>
+      <li><strong>De tu cuenta de Google:</strong> solo tu nombre y tu email. Nunca tu contraseña ni tus contactos.</li>
+      <li>
+        <strong>Tu semana tipo:</strong> las franjas de media hora que tienes ocupadas y el nombre y color de tus
+        actividades.
+      </li>
+      <li><strong>Tus grupos:</strong> los grupos que creas o en los que estás, y sus enlaces de invitación.</li>
+      <li><strong>Tus quedadas:</strong> las que propones y si respondes «Voy» o «No puedo».</li>
+    </ul>
+    <p>No usamos publicidad, ni analítica, ni cookies de seguimiento.</p>
+
+    <h2>Qué ve el resto</h2>
+    <ul>
+      <li>Las personas de tus grupos ven tu <strong>nombre</strong>, tus quedadas y tus respuestas.</li>
+      <li>
+        <strong>Nadie ve tu horario ni tus actividades.</strong> Los huecos se calculan en el servidor y solo se
+        devuelve el resultado: las horas en las que podéis todas.
+      </li>
+    </ul>
+
+    <h2>Para qué los usamos</h2>
+    <p>
+      Solo para que la app funcione: iniciar sesión, calcular los huecos en común y organizar las quedadas. La base
+      legal es tu consentimiento al crear la cuenta, que puedes retirar cuando quieras borrándola.
+    </p>
+
+    <h2>Una sola cookie</h2>
+    <p>
+      Usamos una cookie técnica para mantener la sesión iniciada durante 7 días. Es necesaria para que funcione la app y
+      el código de la página no puede leerla (es <em>httpOnly</em>). También guardamos en tu dispositivo si prefieres el
+      modo oscuro.
+    </p>
+
+    <h2>Cuánto tiempo los guardamos</h2>
+    <ul>
+      <li>Un grupo y todo lo que hay dentro se borra cuando termina su duración (entre 1 semana y 1 año).</li>
+      <li>Las quedadas pasadas se borran solas a los 3 meses.</li>
+      <li>Los enlaces de invitación caducados o anulados se borran a diario.</li>
+      <li>Tu cuenta se guarda hasta que la borres.</li>
+    </ul>
+
+    <h2>Dónde están</h2>
+    <p>
+      En servidores de la Unión Europea (Frankfurt, Alemania): la base de datos en Neon y el servidor en Render. La app
+      se sirve desde Netlify. Para entrar se usa el inicio de sesión de Google.
+    </p>
+
+    <h2>Tus derechos</h2>
+    <p>
+      Puedes ver y cambiar tus datos desde la app. En <strong>Ajustes → Borrar mi cuenta y mis datos</strong> se borra
+      todo de verdad y al momento: tu cuenta, tu horario, tus respuestas, tus quedadas y los grupos que has creado. Para
+      cualquier otro derecho (acceso, rectificación, oposición, portabilidad) escribe a {{ contacto }}. También puedes
+      reclamar ante la Agencia Española de Protección de Datos (aepd.es).
+    </p>
+  </article>
+</ion-content>

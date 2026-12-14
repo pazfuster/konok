@@ -26,8 +26,17 @@
   </ion-list>
 
   <ion-list inset="true">
+    <ion-item routerLink="/privacidad" detail="true">
+      <ion-label>Política de privacidad</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ion-list inset="true">
     <ion-item button="true" detail="false" (click)="salir()">
-      <ion-label color="secondary">Cerrar sesión</ion-label>
+      <ion-label>Cerrar sesión</ion-label>
+    </ion-item>
+    <ion-item button="true" detail="false" (click)="borrarCuenta()">
+      <ion-label color="danger">Borrar mi cuenta y mis datos</ion-label>
     </ion-item>
   </ion-list>
 </ion-content>

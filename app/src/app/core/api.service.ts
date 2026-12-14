@@ -46,6 +46,11 @@ export class ApiService {
     return this.pedir(this.http.post<void>(`${API}/auth/salir`, {}));
   }
 
+  // Borra la cuenta y todos sus datos
+  borrarCuenta() {
+    return this.pedir(this.http.delete<void>(`${API}/auth/yo`));
+  }
+
   // ---------- Mi horario ----------
 
   horario() {

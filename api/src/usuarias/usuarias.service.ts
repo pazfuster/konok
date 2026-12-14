@@ -23,4 +23,12 @@ export class UsuariasService {
     const usuaria = await this.usuarias.save({ email, nombre });
     return { usuaria, esNueva: true };
   }
+
+  // Borra la cuenta. Todas las tablas tienen ON DELETE CASCADE, así que
+  // la base de datos borra a la vez todo lo suyo: actividades, franjas,
+  // respuestas, sus quedadas, sus grupos (con todo lo de dentro) y el
+  // hecho de ser miembro de los grupos de otras personas.
+  async borrar(id: string) {
+    await this.usuarias.delete({ id });
+  }
 }

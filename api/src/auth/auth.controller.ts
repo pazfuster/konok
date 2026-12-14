@@ -1,5 +1,6 @@
 import {
   Controller,
+  Delete,
   Get,
   HttpCode,
   Post,
@@ -11,6 +12,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import type { Request, Response } from 'express';
 import { Usuaria } from '../usuarias/usuaria.entity';
+import { UsuariasService } from '../usuarias/usuarias.service';
 import { COOKIE_SESION, DIAS_SESION, opcionesCookie } from './cookies';
 import { ErrorLoginFilter } from './error-login.filter';
 import { GoogleInicioGuard, GoogleVueltaGuard } from './google.guards';
@@ -19,7 +21,10 @@ import { UsuariaActual } from './usuaria-actual.decorator';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly jwtService: JwtService) {}
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly usuariasService: UsuariasService,
+  ) {}
 
   // GET /auth/google -> lleva a la pantalla de Google (lo hace el guard)
   @Publico()
@@ -62,6 +67,17 @@ export class AuthController {
   @HttpCode(204)
   @Post('salir')
   salir(@Res({ passthrough: true }) res: Response) {
+    res.clearCookie(COOKIE_SESION, opcionesCookie());
+  }
+
+  // DELETE /auth/yo -> borra la cuenta y todos sus datos, y cierra la sesión
+  @HttpCode(204)
+  @Delete('yo')
+  async borrarCuenta(
+    @UsuariaActual() usuaria: Usuaria,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    await this.usuariasService.borrar(usuaria.id);
     res.clearCookie(COOKIE_SESION, opcionesCookie());
   }
 }

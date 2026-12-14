@@ -1,5 +1,5 @@
 import { Component, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import type { ViewWillEnter } from '@ionic/angular';
 import { IonButton, IonContent, IonIcon, IonText } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -11,7 +11,7 @@ import { AuthService } from '../../core/auth.service';
   selector: 'app-entrar',
   templateUrl: 'entrar.page.html',
   styleUrls: ['entrar.page.scss'],
-  imports: [IonContent, IonButton, IonIcon, IonText],
+  imports: [IonContent, IonButton, IonIcon, IonText, RouterLink],
 })
 export class EntrarPage implements ViewWillEnter {
   private readonly auth = inject(AuthService);

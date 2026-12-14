@@ -40,4 +40,11 @@ export class AuthService {
       await this.router.navigateByUrl('/entrar', { replaceUrl: true });
     }
   }
+
+  // Borra la cuenta. Si falla, lanza el error para que se muestre.
+  async borrarCuenta() {
+    await this.api.borrarCuenta();
+    this.usuaria.set(null);
+    await this.router.navigateByUrl('/entrar', { replaceUrl: true });
+  }
 }

@@ -14,6 +14,11 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/unirse/unirse.page').then((m) => m.UnirsePage),
   },
   {
+    // Se puede leer sin sesión, por eso va fuera de las pestañas
+    path: 'privacidad',
+    loadComponent: () => import('./paginas/privacidad/privacidad.page').then((m) => m.PrivacidadPage),
+  },
+  {
     // Todo lo demás va dentro de las pestañas y necesita sesión
     path: '',
     canActivate: [sesionGuard],
