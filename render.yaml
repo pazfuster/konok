@@ -1,0 +1,33 @@
+# "Blueprint" de Render: describe el servicio de la API para crearlo con un clic
+# (en Render: New > Blueprint). Las claves NO están aquí: Render las pide al
+# crear el servicio (sync: false) y las guarda cifradas.
+services:
+  - type: web
+    name: konok-api
+    runtime: node
+    plan: free
+    region: frankfurt # el centro de datos más cercano a España
+    rootDir: api
+    # --include=dev: para compilar hacen falta las herramientas de desarrollo
+    # (NODE_ENV=production haría que npm se las saltara)
+    buildCommand: npm ci --include=dev && npm run build
+    # Al arrancar, TypeORM ejecuta las migraciones pendientes
+    startCommand: npm run start:prod
+    healthCheckPath: /salud
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '24'
+      - key: JWT_SECRET
+        generateValue: true # Render inventa una clave larga y aleatoria
+      - key: APP_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
+        sync: false

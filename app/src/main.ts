@@ -1,4 +1,5 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { isDevMode } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
   PreloadAllModules,
@@ -7,6 +8,7 @@ import {
   withComponentInputBinding,
   withPreloading,
 } from '@angular/router';
+import { provideServiceWorker } from '@angular/service-worker';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
 import { AppComponent } from './app/app.component';
@@ -22,5 +24,12 @@ bootstrapApplication(AppComponent, {
     // withComponentInputBinding: los parámetros de la URL (:id) llegan como inputs
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
     provideHttpClient(withInterceptors([sesionCaducadaInterceptor])),
+    // PWA: el service worker guarda la app para que abra rápido y se pueda
+    // instalar. Solo en producción: en desarrollo molestaría al recargar.
+    // Nunca guarda respuestas de la API (no hay "dataGroups" en ngsw-config.json).
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
   ],
 });

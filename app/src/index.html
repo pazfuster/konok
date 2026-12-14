@@ -12,14 +12,18 @@
     <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0" />
     <meta name="format-detection" content="telephone=no" />
 
-    <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+    <link rel="icon" type="image/png" href="icons/favicon.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 
     <!-- Para que se pueda añadir a la pantalla de inicio -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <!-- PWA: nombre, colores e iconos para instalarla -->
+    <link rel="manifest" href="manifest.webmanifest" />
   </head>
 
   <body>
     <app-root></app-root>
+    <noscript>Para usar KONOK tienes que activar JavaScript.</noscript>
   </body>
 </html>

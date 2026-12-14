@@ -1,0 +1,43 @@
+# Configuración de Netlify para la app (Ionic + Angular).
+# Netlify lee este archivo de la raíz del repositorio.
+
+[build]
+  base = "app"                # la app está en la carpeta /app
+  command = "npm run build"   # ng build en modo producción
+  publish = "www"             # carpeta que genera la compilación (dentro de /app)
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# 1) Todo lo que empiece por /api se reenvía a la API de Render, igual que
+#    hace proxy.conf.json en tu ordenador. Así, para el navegador, la app y la
+#    API están en el mismo dominio y la cookie de sesión funciona sin CORS.
+#    CAMBIA la dirección si Render le da otro nombre a tu API.
+[[redirects]]
+  from = "/api/*"
+  to = "https://konok-api.onrender.com/:splat"
+  status = 200
+  force = true
+
+# 2) Es una app de una sola página: cualquier otra ruta (/inicio, /unirse/...)
+#    devuelve index.html y Angular decide qué pantalla enseñar.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Cabeceras de seguridad para todas las páginas de la app
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"                       # nadie puede meter la app en un iframe
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000"
+
+# El service worker siempre se pide de nuevo, para que las actualizaciones lleguen
+[[headers]]
+  for = "/ngsw-worker.js"
+  [headers.values]
+    Cache-Control = "no-cache"
