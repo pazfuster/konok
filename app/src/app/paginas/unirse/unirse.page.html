@@ -4,7 +4,37 @@
 
     @if (problema(); as texto) {
     <p class="lema">{{ texto }}</p>
+    @if (!sinSesion()) {
     <ion-button expand="block" shape="round" fill="outline" (click)="irAInicio()">Ir a inicio</ion-button>
+    } } @else if (sinSesion()) {
+    <!-- Sin sesión: no sabemos aún de qué grupo es (la API solo lo dice a
+         quien ya está dentro). Elige cómo entrar. -->
+    <p class="lema">Te han invitado a un grupo para encontrar huecos libres en común.</p>
+
+    <ion-list inset="true" class="sin-cuenta">
+      <ion-item>
+        <ion-input
+          label="Tu nombre"
+          labelPlacement="stacked"
+          placeholder="Como te conocen en el grupo"
+          [maxlength]="40"
+          autocomplete="given-name"
+          [value]="nombre()"
+          (ionInput)="nombre.set('' + $event.detail.value)"
+          (keyup.enter)="sinCuenta()"
+        />
+      </ion-item>
+    </ion-list>
+    <ion-button expand="block" shape="round" [disabled]="uniendo() || !nombre().trim()" (click)="sinCuenta()">
+      Entrar sin cuenta
+    </ion-button>
+    <p class="suave pie">
+      Sin cuenta solo guardamos tu nombre. Si borras los datos del navegador o cambias de móvil, perderás tu horario.
+    </p>
+
+    <p class="suave separador">o</p>
+    <ion-button expand="block" shape="round" fill="outline" (click)="conGoogle()">Entrar con Google</ion-button>
+    <p class="suave pie">Con Google puedes volver desde cualquier móvil y crear tus propios grupos.</p>
     } @else if (vista(); as v) {
     <p class="lema">
       <strong>{{ v.grupo.creadora }}</strong> te invita al grupo<br />

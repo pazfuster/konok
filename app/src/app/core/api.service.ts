@@ -47,6 +47,12 @@ export class ApiService {
     return this.pedir(this.http.get<Usuaria>(`${API}/auth/yo`));
   }
 
+  // Entrar sin cuenta desde un enlace de invitación, solo con el nombre.
+  // La API crea la sesión (cookie) y nos dice a qué grupo ir.
+  entrarComoInvitada(codigo: string, nombre: string) {
+    return this.pedir(this.http.post<{ grupoId: string }>(`${API}/auth/invitada`, { codigo, nombre }));
+  }
+
   salir() {
     return this.pedir(this.http.post<void>(`${API}/auth/salir`, {}));
   }

@@ -1,6 +1,7 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 // Una persona que usa KONOK. De Google solo guardamos su nombre y su email.
+// Las "invitadas" entran sin cuenta desde un enlace: solo tienen nombre.
 @Entity('usuarias')
 export class Usuaria {
   // uuid: identificador aleatorio, imposible de adivinar (a diferencia de 1, 2, 3...)
@@ -10,8 +11,9 @@ export class Usuaria {
   @Column()
   nombre: string;
 
-  @Column({ unique: true })
-  email: string;
+  // null = invitada sin cuenta de Google
+  @Column({ type: 'varchar', unique: true, nullable: true })
+  email: string | null;
 
   // Cuándo cambió su horario por última vez (para recordarle revisarlo)
   @Column({ type: 'timestamptz', default: () => 'now()' })

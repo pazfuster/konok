@@ -82,10 +82,13 @@
   <div class="vacio"><ion-spinner /></div>
   }
 
+  <!-- Las invitadas sin cuenta no pueden crear grupos -->
+  @if (!invitada()) {
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-button shape="round" class="invitar" (click)="invitar()">
       <ion-icon slot="start" name="add" aria-hidden="true" />
       Invitar
     </ion-button>
   </ion-fab>
+  }
 </ion-content>

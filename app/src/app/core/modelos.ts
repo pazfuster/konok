@@ -3,7 +3,8 @@
 
 export interface Usuaria {
   nombre: string;
-  email: string;
+  email: string | null; // null si es invitada
+  invitada: boolean; // entró sin cuenta, solo con su nombre
 }
 
 // ---------- Mi horario ----------

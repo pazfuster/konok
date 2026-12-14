@@ -7,7 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomBytes } from 'crypto';
-import { DataSource, In, MoreThan, Repository } from 'typeorm';
+import { DataSource, EntityManager, In, MoreThan, Repository } from 'typeorm';
 import { CrearGrupoDto, DuracionVinculo } from './dto/crear-grupo.dto';
 import { Grupo } from './grupo.entity';
 import { Invitacion } from './invitacion.entity';
@@ -15,6 +15,7 @@ import { Quedada } from '../quedadas/quedada.entity';
 import { Respuesta } from '../quedadas/respuesta.entity';
 import { Miembro } from './miembro.entity';
 import { AvisosService } from '../avisos/avisos.service';
+import { Usuaria } from '../usuarias/usuaria.entity';
 
 const MAX_GRUPOS_CREADOS = 20;
 const DIAS_INVITACION = 7;
@@ -279,9 +280,32 @@ export class GruposService {
   }
 
   async unirse(codigo: string, usuariaId: string) {
+    return this.unirseA(codigo, () => Promise.resolve(usuariaId));
+  }
+
+  // Entrar sin cuenta: en la misma transacción se comprueba la invitación,
+  // se crea la invitada (solo con su nombre) y se une al grupo. Así nunca
+  // queda una invitada suelta, sin grupo.
+  async unirseComoInvitada(codigo: string, nombre: string) {
+    let invitadaId = '';
+    const { grupoId } = await this.unirseA(codigo, async (bd) => {
+      const invitada = await bd.save(Usuaria, { nombre, email: null });
+      invitadaId = invitada.id;
+      return invitada.id;
+    });
+    return { grupoId, invitadaId };
+  }
+
+  // Lo común a las dos formas de unirse. "quien" da el id de la usuaria;
+  // para una invitada, la crea. Si después algo falla (grupo completo...),
+  // la transacción lo deshace todo, también la invitada recién creada.
+  private async unirseA(
+    codigo: string,
+    quien: (bd: EntityManager) => Promise<string>,
+  ) {
     // Transacción con bloqueo: si dos personas se unen a la vez al
     // último hueco libre, la segunda espera y ve que ya está completo.
-    const { grupoId, nueva } = await this.dataSource.transaction(async (bd) => {
+    const resultado = await this.dataSource.transaction(async (bd) => {
       const invitacion = await this.buscarInvitacionValida(
         codigo,
         bd.getRepository(Invitacion),
@@ -291,20 +315,23 @@ export class GruposService {
         lock: { mode: 'pessimistic_write' },
       });
       const grupoId = grupo!.id;
+      const usuariaId = await quien(bd);
 
       if (await bd.existsBy(Miembro, { grupoId, usuariaId })) {
-        return { grupoId, nueva: false }; // ya estaba: no hay nada que hacer
+        return { grupoId, usuariaId, nueva: false }; // ya estaba
       }
       const numMiembros = await bd.countBy(Miembro, { grupoId });
       if (numMiembros >= grupo!.maxPersonas) {
         throw new ConflictException('El grupo está completo');
       }
       await bd.insert(Miembro, { grupoId, usuariaId });
-      return { grupoId, nueva: true };
+      return { grupoId, usuariaId, nueva: true };
     });
     // Fuera de la transacción: el aviso no debe bloquear la tabla
-    if (nueva) await this.avisosService.alUnirse(grupoId, usuariaId);
-    return { grupoId };
+    if (resultado.nueva) {
+      await this.avisosService.alUnirse(resultado.grupoId, resultado.usuariaId);
+    }
+    return { grupoId: resultado.grupoId };
   }
 
   // ---------- Ayudantes ----------

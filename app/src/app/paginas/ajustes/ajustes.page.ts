@@ -80,8 +80,17 @@ export class AjustesPage {
     }
   }
 
-  salir() {
-    void this.auth.salir();
+  async salir() {
+    // Una invitada no tiene cuenta: si cierra sesión, no puede volver a entrar
+    if (this.auth.usuaria()?.invitada) {
+      const seguro = await this.avisos.confirmar(
+        'Cerrar sesión',
+        'Has entrado sin cuenta: si cierras sesión no podrás volver a entrar con este nombre y perderás tu horario.',
+        'Cerrar sesión',
+      );
+      if (!seguro) return;
+    }
+    await this.auth.salir();
   }
 
   async borrarCuenta() {

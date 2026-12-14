@@ -9,6 +9,7 @@ import {
   Post,
   Put,
   UseGuards,
+  ForbiddenException,
 } from '@nestjs/common';
 import { UsuariaActual } from '../auth/usuaria-actual.decorator';
 import { Usuaria } from '../usuarias/usuaria.entity';
@@ -33,6 +34,11 @@ export class GruposController {
   // POST /grupos -> crea un grupo (y me hace miembro)
   @Post()
   crear(@UsuariaActual() yo: Usuaria, @Body() datos: CrearGrupoDto) {
+    // Las invitadas sin cuenta solo pueden estar en los grupos a los que las
+    // invitan: si perdieran la sesión, nadie podría gestionar su grupo
+    if (yo.email === null) {
+      throw new ForbiddenException('Para crear grupos, entra con Google');
+    }
     return this.gruposService.crear(yo.id, datos);
   }
 

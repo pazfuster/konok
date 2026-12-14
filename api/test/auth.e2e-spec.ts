@@ -41,17 +41,21 @@ describe('Inicio de sesión (e2e)', () => {
   });
 
   afterAll(async () => {
-    if (usuaria) await repositorio.delete({ email: usuaria.email });
+    if (usuaria) await repositorio.delete({ id: usuaria.id });
     await app?.close();
   });
 
   it('sin sesión da error 401', () =>
     request(app.getHttpServer()).get('/auth/yo').expect(401));
 
-  it('con una sesión válida devuelve solo nombre y email', () =>
+  it('con una sesión válida devuelve solo nombre, email y si es invitada', () =>
     pedirYo(jwtService.sign({ sub: usuaria.id }))
       .expect(200)
-      .expect({ nombre: usuaria.nombre, email: usuaria.email }));
+      .expect({
+        nombre: usuaria.nombre,
+        email: usuaria.email,
+        invitada: false,
+      }));
 
   it('con un JWT firmado con otra clave da error 401', () =>
     pedirYo(
@@ -98,7 +102,7 @@ describe('Inicio de sesión (e2e)', () => {
   it('la segunda vez que entra no se crea otra cuenta', async () => {
     const resultado = await app
       .get(UsuariasService)
-      .buscarOCrear(usuaria.email, usuaria.nombre);
+      .buscarOCrear(usuaria.email!, usuaria.nombre);
     expect(resultado.esNueva).toBe(false);
     expect(resultado.usuaria.id).toBe(usuaria.id);
   });

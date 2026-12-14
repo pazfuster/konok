@@ -13,11 +13,17 @@
     <ion-item>
       <ion-label>
         <h2>{{ yo.nombre }}</h2>
-        <p>{{ yo.email }}</p>
+        <p>{{ yo.invitada ? 'Invitada sin cuenta' : yo.email }}</p>
       </ion-label>
     </ion-item>
     }
   </ion-list>
+  @if (auth.usuaria()?.invitada) {
+  <p class="nota aviso nota-invitada">
+    Has entrado sin cuenta: tu sesión dura 90 días en este navegador. Si borras sus datos o cambias de móvil, perderás
+    tu horario. Para crear tus propios grupos, entra con Google.
+  </p>
+  }
 
   <ion-list inset="true">
     <ion-item>

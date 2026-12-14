@@ -80,12 +80,22 @@ export class LimpiezaService implements OnApplicationBootstrap {
       fecha: LessThan(lunesDeLaSemana(ahoraEnMadrid().fecha)),
     });
 
+    // 6. Invitadas sin cuenta que ya no están en ningún grupo (salieron o
+    //    el grupo caducó). Sin grupo no pueden hacer nada con KONOK.
+    // (con PostgreSQL, un DELETE devuelve [filas, cuántas se han borrado])
+    const [, invitadas] = await this.datos.query<[unknown[], number]>(
+      `DELETE FROM usuarias u
+        WHERE u.email IS NULL
+          AND NOT EXISTS (SELECT 1 FROM miembros m WHERE m."usuariaId" = u.id)`,
+    );
+
     return {
       cambios: cambios.affected ?? 0,
       avisos: avisos.affected ?? 0,
       grupos: grupos.affected ?? 0,
       quedadas: quedadas.affected ?? 0,
       invitaciones: (caducadas.affected ?? 0) + (anuladas.affected ?? 0),
+      invitadas,
     };
   }
 }

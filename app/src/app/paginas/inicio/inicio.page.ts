@@ -64,6 +64,7 @@ export class InicioPage implements ViewWillEnter {
   readonly huecosPorGrupo = signal<Record<string, number>>({});
 
   // Solo el primer nombre: "Hola, Paz"
+  readonly invitada = computed(() => this.auth.usuaria()?.invitada ?? false);
   readonly nombre = computed(() => this.auth.usuaria()?.nombre.split(' ')[0] ?? '');
 
   // La primera quedada a la que voy (o que he propuesto)
