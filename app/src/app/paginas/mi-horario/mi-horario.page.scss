@@ -59,3 +59,37 @@
     border-top: 1px solid rgba(var(--ion-text-color-rgb), 0.12);
   }
 }
+
+ion-segment {
+  margin-bottom: 10px;
+}
+
+.cabecera .numero {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+}
+
+// Viendo una semana concreta no se pinta
+.solo-ver .celda {
+  cursor: default;
+  opacity: 0.6;
+}
+
+// Una quedada encima de la cuadrícula
+.quedada {
+  z-index: 1;
+  margin: 1px;
+  padding: 1px 3px;
+  border: 2px solid #1b1a3a;
+  border-radius: 6px;
+  color: #1b1a3a;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.1;
+  // Si el nombre no cabe, se corta con «…» en vez de partir la palabra
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none; // los toques pasan a la casilla de debajo
+}

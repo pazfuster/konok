@@ -60,3 +60,21 @@ export function diaDeInstante(iso: string) {
 export function hoyEnMadrid(instante = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(instante);
 }
+
+// '2026-12-14' + 3 -> '2026-12-17'
+export function sumarDias(fecha: string, dias: number) {
+  const dia = new Date(`${fecha}T00:00:00Z`);
+  dia.setUTCDate(dia.getUTCDate() + dias);
+  return dia.toISOString().slice(0, 10);
+}
+
+// El lunes de la semana de esa fecha: '2026-12-17' (jueves) -> '2026-12-14'
+export function lunesDe(fecha: string) {
+  const diaSemana = new Date(`${fecha}T00:00:00Z`).getUTCDay(); // 0 = domingo
+  return sumarDias(fecha, -((diaSemana + 6) % 7));
+}
+
+// Días que hay de una fecha a otra: ('2026-12-14', '2026-12-17') -> 3
+export function diasEntre(desde: string, hasta: string) {
+  return Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / 86_400_000);
+}

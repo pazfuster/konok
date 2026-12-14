@@ -13,6 +13,26 @@
     cambiar el nombre o el color de una actividad, tócala otra vez.
   </p>
 
+  <!-- Qué se ve: la semana tipo o una semana concreta con mis quedadas -->
+  <ion-segment
+    [scrollable]="true"
+    [value]="semanaVista() === null ? 'tipo' : '' + semanaVista()"
+    (ionChange)="cambiarSemana('' + $event.detail.value)"
+  >
+    <ion-segment-button value="tipo">Semana tipo</ion-segment-button>
+    @for (lunes of lunesDeCadaSemana; track lunes; let i = $index) {
+    <ion-segment-button [value]="'' + i">{{ i === 0 ? 'Esta semana' : rangoSemana(lunes) }}</ion-segment-button>
+    }
+  </ion-segment>
+
+  @if (semanaVista() !== null) {
+  <p class="suave">
+    Encima de tu semana tipo ves las quedadas a las que vas. Para cambiar tu semana tipo, vuelve a «Semana tipo». @if
+    (bloques().length === 0) {
+    <br /><strong>Esta semana no tienes quedadas.</strong>
+    }
+  </p>
+  } @else {
   <!-- Los pinceles: las actividades y la goma -->
   <div class="pinceles">
     @for (a of actividades(); track a.id) {
@@ -33,7 +53,7 @@
     </ion-chip>
   </div>
 
-  @if (actividades().length === 0) {
+  } @if (semanaVista() === null && actividades().length === 0) {
   <p class="suave">Para empezar, crea alguna:</p>
   <div class="pinceles">
     @for (s of sugerencias; track s) {
@@ -45,21 +65,44 @@
   </div>
   }
 
-  <!-- La cuadrícula: 7 días x 32 medias horas -->
-  <div class="cuadricula" (pointerdown)="empezar($event)" (pointermove)="mover($event)">
-    <div class="esquina"></div>
+  <!-- La cuadrícula: 7 días x 32 medias horas. Cada casilla lleva su fila
+       y su columna para que las quedadas se puedan poner encima. -->
+  <div
+    class="cuadricula"
+    [class.solo-ver]="semanaVista() !== null"
+    (pointerdown)="empezar($event)"
+    (pointermove)="mover($event)"
+  >
+    <div class="esquina" style="grid-row: 1; grid-column: 1"></div>
     @for (d of dias; track $index) {
-    <div class="cabecera">{{ d }}</div>
-    } @for (m of minutos; track m) {
-    <div class="hora">{{ m % 60 === 0 ? horaTexto(m) : '' }}</div>
+    <div class="cabecera" [style.grid-row]="1" [style.grid-column]="$index + 2">
+      {{ d }} @if (numerosDeDia(); as numeros) {<span class="numero">{{ numeros[$index] }}</span>}
+    </div>
+    } @for (m of minutos; track m; let fila = $index) {
+    <div class="hora" [style.grid-row]="fila + 2" [style.grid-column]="1">{{ m % 60 === 0 ? horaTexto(m) : '' }}</div>
     @for (d of dias; track $index) {
     <div
       class="celda"
       [class.en-punto]="m % 60 === 0"
+      [style.grid-row]="fila + 2"
+      [style.grid-column]="$index + 2"
       [attr.data-clave]="$index + 1 + '-' + m"
       [style.background]="colorDe($index + 1, m)"
     ></div>
     } }
+
+    <!-- Las quedadas de la semana elegida -->
+    @for (b of bloques(); track b.quedada.id) {
+    <div
+      class="quedada"
+      [style.grid-column]="b.columna"
+      [style.grid-row]="b.fila + ' / span ' + b.filas"
+      [style.background]="b.quedada.grupo.color"
+      [attr.title]="b.quedada.grupo.nombre + ' · ' + horaTexto(b.quedada.minutoInicio)"
+    >
+      {{ b.quedada.grupo.nombre }}
+    </div>
+    }
   </div>
   }
 </ion-content>

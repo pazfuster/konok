@@ -9,6 +9,8 @@ import {
   IonHeader,
   IonIcon,
   IonLabel,
+  IonSegment,
+  IonSegmentButton,
   IonSpinner,
   IonTitle,
   IonToolbar,
@@ -21,8 +23,8 @@ import type { ResultadoActividad } from '../../componentes/actividad-modal/activ
 import { ActividadModalComponent } from '../../componentes/actividad-modal/actividad-modal.component';
 import { ApiService } from '../../core/api.service';
 import { AvisosService } from '../../core/avisos.service';
-import { horaTexto } from '../../core/formato';
-import type { Actividad } from '../../core/modelos';
+import { diasEntre, horaTexto, hoyEnMadrid, lunesDe, rangoSemana, sumarDias } from '../../core/formato';
+import type { Actividad, Quedada } from '../../core/modelos';
 
 // Clave de una franja: '1-480' = lunes a las 8:00
 type Semana = Record<string, string>; // clave -> id de la actividad
@@ -37,6 +39,8 @@ const BORRAR = 'borrar';
   templateUrl: 'mi-horario.page.html',
   styleUrls: ['mi-horario.page.scss'],
   imports: [
+    IonSegment,
+    IonSegmentButton,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -74,6 +78,41 @@ export class MiHorarioPage implements ViewWillEnter {
     () => JSON.stringify(ordenar(this.semana())) !== JSON.stringify(ordenar(this.guardada())),
   );
 
+  // ---------- Ver una semana concreta con mis quedadas ----------
+  // null = la semana tipo (se puede pintar); 0 = esta semana, 1, 2, 3 = las siguientes
+  readonly semanaVista = signal<number | null>(null);
+  readonly lunesDeCadaSemana = [0, 1, 2, 3].map((i) => sumarDias(lunesDe(hoyEnMadrid()), 7 * i));
+  readonly rangoSemana = rangoSemana;
+  // Las quedadas a las que voy (las que propuse también cuentan como «Voy»)
+  readonly misQuedadas = signal<Quedada[]>([]);
+
+  // El número del día para la cabecera: 14, 15, 16...
+  readonly numerosDeDia = computed(() => {
+    const vista = this.semanaVista();
+    if (vista === null) return null;
+    return DIAS.map((_, i) => Number(sumarDias(this.lunesDeCadaSemana[vista], i).slice(8)));
+  });
+
+  // Dónde se pinta cada quedada en la cuadrícula (columna y filas)
+  readonly bloques = computed(() => {
+    const vista = this.semanaVista();
+    if (vista === null) return [];
+    const lunes = this.lunesDeCadaSemana[vista];
+    return this.misQuedadas()
+      .map((q) => ({ q, dia: diasEntre(lunes, q.fecha) }))
+      .filter(({ dia }) => dia >= 0 && dia < 7)
+      .map(({ q, dia }) => ({
+        quedada: q,
+        columna: dia + 2, // la columna 1 es la de las horas
+        fila: (q.minutoInicio - 480) / 30 + 2, // la fila 1 es la de los días
+        filas: q.duracionMinutos / 30,
+      }));
+  });
+
+  cambiarSemana(valor: string) {
+    this.semanaVista.set(valor === 'tipo' ? null : Number(valor));
+  }
+
   // Mientras se arrastra el dedo: poner la actividad o quitarla
   private modo: 'poner' | 'quitar' | null = null;
 
@@ -82,8 +121,18 @@ export class MiHorarioPage implements ViewWillEnter {
   }
 
   async ionViewWillEnter() {
+    void this.cargarQuedadas(); // en paralelo con el horario
     if (!this.hayCambios()) {
       await this.cargar();
+    }
+  }
+
+  async cargarQuedadas() {
+    try {
+      const { pendientes, proximas, pasadas } = await this.api.misQuedadas();
+      this.misQuedadas.set([...pendientes, ...proximas, ...pasadas].filter((q) => q.miRespuesta === 'voy'));
+    } catch (error) {
+      await this.avisos.error(error);
     }
   }
 
@@ -118,6 +167,8 @@ export class MiHorarioPage implements ViewWillEnter {
   // Usamos "pointer events": funcionan igual con el dedo y con el ratón.
 
   empezar(evento: PointerEvent) {
+    // En una semana concreta solo se mira: la semana tipo se pinta en su vista
+    if (this.semanaVista() !== null) return;
     const clave = this.claveEn(evento);
     if (!clave) return;
     const pincel = this.pincel();
