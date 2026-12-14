@@ -1,0 +1,62 @@
+// Funciones para mostrar horas y fechas en español.
+// Las fechas 'AAAA-MM-DD' se tratan en UTC para que la zona horaria
+// del móvil no cambie el día.
+
+export const ZONA = 'Europe/Madrid';
+
+// 480 -> '8:00', 1110 -> '18:30', 1440 -> '24:00'
+export function horaTexto(minutos: number) {
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  return `${horas}:${String(resto).padStart(2, '0')}`;
+}
+
+// 90 -> '1 h 30 min'
+export function duracionTexto(minutos: number) {
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  if (horas === 0) return `${resto} min`;
+  return resto === 0 ? `${horas} h` : `${horas} h ${resto} min`;
+}
+
+function formatear(fecha: string, opciones: Intl.DateTimeFormatOptions) {
+  return new Intl.DateTimeFormat('es-ES', { ...opciones, timeZone: 'UTC' }).format(new Date(`${fecha}T00:00:00Z`));
+}
+
+function mayuscula(texto: string) {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+// '2026-12-21' -> 'Lunes 21 de diciembre'
+export function fechaLarga(fecha: string) {
+  return mayuscula(formatear(fecha, { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', ''));
+}
+
+// '2026-12-21' -> 'Lun 21 dic'
+export function fechaCorta(fecha: string) {
+  return mayuscula(formatear(fecha, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/[,.]/g, ''));
+}
+
+// '2026-12-14' -> '14 – 20 dic'
+export function rangoSemana(lunes: string) {
+  const domingo = new Date(`${lunes}T00:00:00Z`);
+  domingo.setUTCDate(domingo.getUTCDate() + 6);
+  const fin = domingo.toISOString().slice(0, 10);
+  const mes = (f: string) => formatear(f, { month: 'short' }).replace('.', '');
+  const dia = (f: string) => formatear(f, { day: 'numeric' });
+  return mes(lunes) === mes(fin)
+    ? `${dia(lunes)} – ${dia(fin)} ${mes(fin)}`
+    : `${dia(lunes)} ${mes(lunes)} – ${dia(fin)} ${mes(fin)}`;
+}
+
+// Un instante ISO (como caducaEn) -> '14 de enero de 2027'
+export function diaDeInstante(iso: string) {
+  return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: ZONA }).format(
+    new Date(iso),
+  );
+}
+
+// La fecha de hoy en España: 'AAAA-MM-DD'
+export function hoyEnMadrid(instante = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(instante);
+}

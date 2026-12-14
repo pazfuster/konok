@@ -1,0 +1,106 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/inicio" text="Inicio" />
+    </ion-buttons>
+    <ion-title>{{ grupo()?.nombre }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (grupo(); as g) {
+  <!-- Quién está -->
+  <div class="miembros">
+    @for (m of g.miembros; track $index) {
+    <ion-chip [style.--background]="g.color">
+      <ion-label>{{ m.soyYo ? 'Tú' : m.nombre }}{{ m.esCreadora ? ' ★' : '' }}</ion-label>
+    </ion-chip>
+    }
+  </div>
+  <p class="suave pequeno">
+    {{ g.numMiembros }} de {{ g.maxPersonas }} personas · hasta el {{ diaDeInstante(g.caducaEn) }}
+  </p>
+
+  @if (g.soyCreadora) {
+  <ion-button expand="block" shape="round" fill="outline" (click)="invitar()">
+    <ion-icon slot="start" name="person-add-outline" aria-hidden="true" />
+    Invitar con un enlace
+  </ion-button>
+  }
+
+  <!-- Huecos -->
+  <h2>Huecos en común</h2>
+  <ion-segment [value]="semana()" (ionChange)="semana.set(+$any($event.detail.value))" [scrollable]="true">
+    @for (s of huecos()?.semanas ?? []; track s.inicio; let i = $index) {
+    <ion-segment-button [value]="i">{{ i === 0 ? 'Esta semana' : rangoSemana(s.inicio) }}</ion-segment-button>
+    }
+  </ion-segment>
+
+  <div class="filtro">
+    <span class="suave">Mínimo</span>
+    @for (d of duraciones; track d.valor) {
+    <ion-chip [outline]="duracionMinima() !== d.valor" (click)="cambiarDuracion(d.valor)">
+      <ion-label>{{ d.texto }}</ion-label>
+    </ion-chip>
+    }
+  </div>
+
+  @if (huecos()) { @for (dia of dias(); track dia.fecha) {
+  <div class="dia">
+    <span class="nombre-dia">{{ fechaCorta(dia.fecha) }}</span>
+    <div class="huecos">
+      @for (h of dia.huecos; track h.inicio) {
+      <button type="button" class="hueco" (click)="proponer(dia, h)">
+        {{ horaTexto(h.inicio) }}–{{ horaTexto(h.fin) }}
+      </button>
+      } @empty {
+      <span class="suave pequeno">Sin huecos</span>
+      }
+    </div>
+  </div>
+  } @empty {
+  <p class="vacio">Esta semana ya no quedan días.</p>
+  }
+  <p class="suave pequeno">Toca un hueco para proponer una quedada.</p>
+  } @else {
+  <div class="vacio"><ion-spinner /></div>
+  }
+
+  <!-- Quedadas del grupo -->
+  <h2>Quedadas</h2>
+  @for (q of quedadas(); track q.id) {
+  <app-tarjeta-quedada
+    [quedada]="q"
+    [mostrarGrupo]="false"
+    (responder)="responder(q, $event)"
+    (cancelar)="cancelar(q)"
+  />
+  } @empty {
+  <p class="suave">Todavía no hay ninguna. ¡Propón la primera!</p>
+  }
+
+  <!-- Enlaces de invitación activos -->
+  @if (g.soyCreadora && invitaciones().length > 0) {
+  <h2>Enlaces activos</h2>
+  <ion-list inset="true">
+    @for (inv of invitaciones(); track inv.id) {
+    <ion-item>
+      <ion-label>
+        <p>Caduca el {{ diaDeInstante(inv.caducaEn) }}</p>
+      </ion-label>
+      <ion-button slot="end" fill="clear" aria-label="Compartir enlace" (click)="compartir(inv)">
+        <ion-icon slot="icon-only" name="share-social-outline" />
+      </ion-button>
+      <ion-button slot="end" fill="clear" color="secondary" (click)="anular(inv)">Anular</ion-button>
+    </ion-item>
+    }
+  </ion-list>
+  }
+
+  <ion-button expand="block" fill="clear" color="secondary" class="salir" (click)="salirOBorrar()">
+    {{ g.soyCreadora ? 'Borrar grupo' : 'Salir del grupo' }}
+  </ion-button>
+  } @else {
+  <div class="vacio"><ion-spinner /></div>
+  }
+</ion-content>

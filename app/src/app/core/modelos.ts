@@ -1,0 +1,124 @@
+// Los tipos de datos que devuelve la API. Así TypeScript nos avisa
+// si usamos un campo que no existe.
+
+export interface Usuaria {
+  nombre: string;
+  email: string;
+}
+
+// ---------- Mi horario ----------
+
+export interface Actividad {
+  id: string;
+  nombre: string;
+  color: string;
+}
+
+export interface Franja {
+  diaSemana: number; // 1 = lunes ... 7 = domingo
+  minutoInicio: number; // minutos desde las 00:00
+  actividadId: string;
+}
+
+export interface Horario {
+  actividades: Actividad[];
+  franjas: Franja[];
+}
+
+// ---------- Grupos ----------
+
+export type DuracionVinculo = '1s' | '1m' | '3m' | '6m' | '1a';
+
+export interface Grupo {
+  id: string;
+  nombre: string;
+  color: string;
+  maxPersonas: number;
+  numMiembros: number;
+  caducaEn: string; // fecha y hora en formato ISO
+  soyCreadora: boolean;
+}
+
+export interface Miembro {
+  nombre: string;
+  esCreadora: boolean;
+  soyYo: boolean;
+}
+
+export interface GrupoDetalle extends Grupo {
+  miembros: Miembro[];
+}
+
+export interface NuevoGrupo {
+  nombre: string;
+  duracion: DuracionVinculo;
+  maxPersonas: number;
+  color: string;
+}
+
+export interface Invitacion {
+  id: string;
+  enlace: string;
+  caducaEn: string;
+}
+
+export interface VistaInvitacion {
+  grupo: {
+    nombre: string;
+    color: string;
+    creadora: string;
+    numMiembros: number;
+    maxPersonas: number;
+  };
+  yaSoyMiembro: boolean;
+}
+
+// ---------- Huecos ----------
+
+export interface Hueco {
+  inicio: number;
+  fin: number;
+}
+
+export interface DiaConHuecos {
+  fecha: string; // 'AAAA-MM-DD'
+  diaSemana: number;
+  huecos: Hueco[];
+}
+
+export interface Huecos {
+  duracionMinima: number;
+  semanas: { inicio: string; dias: DiaConHuecos[] }[];
+}
+
+// ---------- Quedadas ----------
+
+export type ValorRespuesta = 'voy' | 'no_puedo';
+
+export interface Quedada {
+  id: string;
+  grupo: { id: string; nombre: string; color: string };
+  fecha: string;
+  minutoInicio: number;
+  duracionMinutos: number;
+  lugar: string | null;
+  propuestaPor: string;
+  soyProponente: boolean;
+  miRespuesta: ValorRespuesta | null;
+  van: string[];
+  noPueden: string[];
+  sale: boolean;
+}
+
+export interface NuevaQuedada {
+  fecha: string;
+  minutoInicio: number;
+  duracionMinutos: number;
+  lugar?: string;
+}
+
+export interface MisQuedadas {
+  pendientes: Quedada[];
+  proximas: Quedada[];
+  pasadas: Quedada[];
+}

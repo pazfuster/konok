@@ -1,0 +1,33 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/inicio" text="Inicio" />
+    </ion-buttons>
+    <ion-title>Ajustes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-list inset="true">
+    @if (auth.usuaria(); as yo) {
+    <ion-item>
+      <ion-label>
+        <h2>{{ yo.nombre }}</h2>
+        <p>{{ yo.email }}</p>
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+
+  <ion-list inset="true">
+    <ion-item>
+      <ion-toggle [checked]="tema.oscuro()" (ionChange)="tema.cambiar($event.detail.checked)">Modo oscuro</ion-toggle>
+    </ion-item>
+  </ion-list>
+
+  <ion-list inset="true">
+    <ion-item button="true" detail="false" (click)="salir()">
+      <ion-label color="secondary">Cerrar sesión</ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

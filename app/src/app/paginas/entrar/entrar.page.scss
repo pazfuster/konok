@@ -1,0 +1,39 @@
+.entrar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.logo {
+  font-size: 3.2rem;
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+}
+
+.lema {
+  font-size: 1.1rem;
+  margin-bottom: 40px;
+}
+
+.aviso {
+  margin-bottom: 16px;
+}
+
+.pie {
+  font-size: 0.85rem;
+  margin-top: 24px;
+}
+
+/* Nombre del grupo en la pantalla de invitación */
+.grupo {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  color: #1b1a3a;
+  font-size: 1.3rem;
+}

@@ -1,0 +1,19 @@
+<ion-content class="ion-padding">
+  <main class="entrar">
+    <h1 class="logo">KONOK</h1>
+    <p class="lema">Encuentra huecos en común<br />sin enseñar tu horario a nadie.</p>
+
+    @if (error()) {
+    <ion-text color="secondary">
+      <p class="aviso">No se ha podido iniciar sesión. Inténtalo otra vez.</p>
+    </ion-text>
+    }
+
+    <ion-button expand="block" shape="round" (click)="entrar()">
+      <ion-icon slot="start" name="logo-google" aria-hidden="true" />
+      Entrar con Google
+    </ion-button>
+
+    <p class="suave pie">Solo guardamos tu nombre y tu email. Tus actividades no las ve nadie más.</p>
+  </main>
+</ion-content>

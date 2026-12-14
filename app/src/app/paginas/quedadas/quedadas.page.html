@@ -1,0 +1,35 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Quedadas</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="seccion()" (ionChange)="seccion.set($any($event.detail.value))">
+      <ion-segment-button value="pendientes">
+        <ion-label
+          >Pendientes{{ datos()?.pendientes?.length ? ' (' + datos()!.pendientes.length + ')' : '' }}</ion-label
+        >
+      </ion-segment-button>
+      <ion-segment-button value="proximas"><ion-label>Próximas</ion-label></ion-segment-button>
+      <ion-segment-button value="pasadas"><ion-label>Pasadas</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  @if (datos()) { @for (q of lista(); track q.id) {
+  <app-tarjeta-quedada
+    [quedada]="q"
+    [editable]="seccion() !== 'pasadas'"
+    (responder)="responder(q, $event)"
+    (cancelar)="cancelar(q)"
+  />
+  } @empty {
+  <p class="vacio">{{ vacios[seccion()] }}</p>
+  } } @else {
+  <div class="vacio"><ion-spinner /></div>
+  }
+</ion-content>

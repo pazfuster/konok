@@ -1,0 +1,24 @@
+<ion-content class="ion-padding">
+  <main class="entrar">
+    <h1 class="logo">KONOK</h1>
+
+    @if (problema(); as texto) {
+    <p class="lema">{{ texto }}</p>
+    <ion-button expand="block" shape="round" fill="outline" (click)="irAInicio()">Ir a inicio</ion-button>
+    } @else if (vista(); as v) {
+    <p class="lema">
+      <strong>{{ v.grupo.creadora }}</strong> te invita al grupo<br />
+      <span class="titulo grupo" [style.background]="v.grupo.color">{{ v.grupo.nombre }}</span>
+    </p>
+    <p class="suave">{{ v.grupo.numMiembros }} de {{ v.grupo.maxPersonas }} personas</p>
+
+    @if (v.yaSoyMiembro) {
+    <ion-button expand="block" shape="round" (click)="unirme()">Ya estás dentro: ir al grupo</ion-button>
+    } @else {
+    <ion-button expand="block" shape="round" [disabled]="uniendo()" (click)="unirme()">Unirme</ion-button>
+    <p class="suave pie">Al unirte, el grupo verá tu nombre y los huecos que tengáis en común. Nunca tu horario.</p>
+    } } @else {
+    <ion-spinner />
+    }
+  </main>
+</ion-content>

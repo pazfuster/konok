@@ -1,0 +1,53 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cancelar()">Cancelar</ion-button>
+    </ion-buttons>
+    <ion-title>Proponer quedada</ion-title>
+    <ion-buttons slot="end">
+      <ion-button strong="true" (click)="proponer()">Proponer</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <h2>{{ fechaLarga(fecha) }}</h2>
+  <p class="suave">Hueco libre de {{ horaTexto(hueco.inicio) }} a {{ horaTexto(hueco.fin) }}</p>
+
+  <ion-list inset="true">
+    <ion-item>
+      <ion-select
+        label="Empieza"
+        interface="popover"
+        [value]="inicio()"
+        (ionChange)="cambiarInicio($event.detail.value)"
+      >
+        @for (m of inicios(); track m) {
+          <ion-select-option [value]="m">{{ horaTexto(m) }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-select label="Dura" interface="popover" [value]="duracion()" (ionChange)="duracion.set($event.detail.value)">
+        @for (d of duraciones(); track d) {
+          <ion-select-option [value]="d">{{ duracionTexto(d) }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-input
+        label="Lugar (opcional)"
+        labelPlacement="stacked"
+        placeholder="Café Central, casa de Bea..."
+        maxlength="80"
+        [value]="lugar()"
+        (ionInput)="lugar.set($event.detail.value ?? '')"
+      />
+    </ion-item>
+  </ion-list>
+
+  <p class="suave">
+    De {{ horaTexto(inicio()) }} a {{ horaTexto(inicio() + duracion()) }}. Tú cuentas como «Voy». La quedada sale cuando
+    van al menos 2 personas.
+  </p>
+</ion-content>

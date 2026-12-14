@@ -1,0 +1,28 @@
+h2 {
+  margin-top: 4px;
+}
+
+// Cada grupo es una tarjeta de su color pastel
+.grupo {
+  display: block;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  border-radius: 18px;
+  color: #1b1a3a; // siempre tinta: los pastel son claros también en modo oscuro
+  text-decoration: none;
+
+  .nombre {
+    display: block;
+    font-size: 1.25rem;
+    margin-bottom: 4px;
+  }
+
+  .datos {
+    font-size: 0.9rem;
+    opacity: 0.75;
+  }
+}
+
+ion-button {
+  margin-top: 20px;
+}

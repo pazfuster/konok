@@ -1,0 +1,71 @@
+// Colores y tipografías de KONOK.
+// Ionic usa estas variables CSS en todos sus componentes.
+
+:root {
+  // Colores de marca
+  --konok-tinta: #1b1a3a;
+  --konok-menta: #ddf4ef;
+  --konok-coral: #ff7a5c;
+
+  // Tipografías: DM Sans para el texto, Jost para los títulos
+  --ion-font-family: 'DM Sans', system-ui, sans-serif;
+  --konok-fuente-titulos: 'Jost', 'DM Sans', sans-serif;
+
+  // primary = tinta (botones principales, con texto blanco)
+  --ion-color-primary: #1b1a3a;
+  --ion-color-primary-rgb: 27, 26, 58;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #181733;
+  --ion-color-primary-tint: #32314e;
+
+  // secondary = coral (detalles que llaman la atención, con texto tinta)
+  --ion-color-secondary: #ff7a5c;
+  --ion-color-secondary-rgb: 255, 122, 92;
+  --ion-color-secondary-contrast: #1b1a3a;
+  --ion-color-secondary-contrast-rgb: 27, 26, 58;
+  --ion-color-secondary-shade: #e06b51;
+  --ion-color-secondary-tint: #ff876c;
+
+  // tertiary = menta (fondos suaves)
+  --ion-color-tertiary: #ddf4ef;
+  --ion-color-tertiary-rgb: 221, 244, 239;
+  --ion-color-tertiary-contrast: #1b1a3a;
+  --ion-color-tertiary-contrast-rgb: 27, 26, 58;
+  --ion-color-tertiary-shade: #c2d7d2;
+  --ion-color-tertiary-tint: #e0f5f1;
+
+  --ion-text-color: #1b1a3a;
+  --ion-text-color-rgb: 27, 26, 58;
+  --ion-background-color: #ffffff;
+  --ion-background-color-rgb: 255, 255, 255;
+
+  // Fondo de las tarjetas y cajas
+  --konok-superficie: #f6f8f8;
+}
+
+// ---------- Modo oscuro ----------
+// Se activa poniendo la clase "ion-palette-dark" en <html> (TemaService).
+// Los selectores son largos para ganar a los que trae Ionic.
+:root.ion-palette-dark,
+:root.ion-palette-dark.ios,
+:root.ion-palette-dark.md {
+  // En oscuro, los botones principales son menta con texto tinta
+  --ion-color-primary: #ddf4ef;
+  --ion-color-primary-rgb: 221, 244, 239;
+  --ion-color-primary-contrast: #1b1a3a;
+  --ion-color-primary-contrast-rgb: 27, 26, 58;
+  --ion-color-primary-shade: #c2d7d2;
+  --ion-color-primary-tint: #e0f5f1;
+
+  --ion-text-color: #f1f1f6;
+  --ion-text-color-rgb: 241, 241, 246;
+  --ion-background-color: #121127;
+  --ion-background-color-rgb: 18, 17, 39;
+  --ion-toolbar-background: #121127;
+  --ion-tab-bar-background: #121127;
+  --ion-item-background: #1b1a3a;
+  --ion-card-background: #1b1a3a;
+
+  --konok-superficie: #1b1a3a;
+}

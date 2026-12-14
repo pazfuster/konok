@@ -1,0 +1,53 @@
+@let q = quedada();
+<ion-card [style.border-left-color]="q.grupo.color">
+  <ion-card-content>
+    <div class="arriba">
+      @if (mostrarGrupo()) {
+        <span class="grupo" [style.background]="q.grupo.color">{{ q.grupo.nombre }}</span>
+      }
+      @if (q.sale) {
+        <ion-badge color="secondary">¡Sale!</ion-badge>
+      }
+    </div>
+
+    <h3 class="titulo">{{ cuando() }}</h3>
+    @if (q.lugar) {
+      <p>📍 {{ q.lugar }}</p>
+    }
+    <p class="suave">Propuesta por {{ q.soyProponente ? 'ti' : q.propuestaPor }}</p>
+    <p>
+      <strong>Van:</strong> {{ q.van.join(', ') }}
+      @if (q.noPueden.length > 0) {
+        <br /><span class="suave">No pueden: {{ q.noPueden.join(', ') }}</span>
+      }
+    </p>
+
+    @if (editable()) {
+      <div class="botones">
+        @if (q.soyProponente) {
+          <ion-button size="small" fill="clear" color="secondary" (click)="cancelar.emit()"
+            >Cancelar quedada</ion-button
+          >
+        } @else {
+          <ion-button
+            size="small"
+            shape="round"
+            [fill]="q.miRespuesta === 'voy' ? 'solid' : 'outline'"
+            (click)="responder.emit('voy')"
+          >
+            Voy
+          </ion-button>
+          <ion-button
+            size="small"
+            shape="round"
+            color="medium"
+            [fill]="q.miRespuesta === 'no_puedo' ? 'solid' : 'outline'"
+            (click)="responder.emit('no_puedo')"
+          >
+            No puedo
+          </ion-button>
+        }
+      </div>
+    }
+  </ion-card-content>
+</ion-card>

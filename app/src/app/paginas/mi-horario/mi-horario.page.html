@@ -1,0 +1,77 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Mi horario</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (cargando()) {
+  <div class="vacio"><ion-spinner /></div>
+  } @else {
+  <p class="suave ayuda">
+    Elige una actividad y pinta con el dedo las horas que tienes ocupadas en una semana normal. Solo tú lo ves.
+  </p>
+
+  <!-- Los pinceles: las actividades y la goma -->
+  <div class="pinceles">
+    @for (a of actividades(); track a.id) {
+    <ion-chip [style.--background]="a.color" [class.elegido]="pincel() === a.id" (click)="elegir(a)">
+      @if (pincel() === a.id) {
+      <ion-icon name="brush-outline" aria-hidden="true" />
+      }
+      <ion-label>{{ a.nombre }}</ion-label>
+    </ion-chip>
+    } @if (actividades().length > 0) {
+    <ion-chip class="goma" [class.elegido]="pincel() === BORRAR" (click)="pincel.set(BORRAR)">
+      <ion-label>Borrar</ion-label>
+    </ion-chip>
+    }
+    <ion-chip outline="true" (click)="nueva()">
+      <ion-icon name="add" aria-hidden="true" />
+      <ion-label>Actividad</ion-label>
+    </ion-chip>
+  </div>
+
+  @if (actividades().length === 0) {
+  <p class="suave">Para empezar, crea alguna:</p>
+  <div class="pinceles">
+    @for (s of sugerencias; track s) {
+    <ion-chip outline="true" (click)="nueva(s)">
+      <ion-icon name="add" aria-hidden="true" />
+      <ion-label>{{ s }}</ion-label>
+    </ion-chip>
+    }
+  </div>
+  }
+
+  <!-- La cuadrícula: 7 días x 32 medias horas -->
+  <div class="cuadricula" (pointerdown)="empezar($event)" (pointermove)="mover($event)">
+    <div class="esquina"></div>
+    @for (d of dias; track $index) {
+    <div class="cabecera">{{ d }}</div>
+    } @for (m of minutos; track m) {
+    <div class="hora">{{ m % 60 === 0 ? horaTexto(m) : '' }}</div>
+    @for (d of dias; track $index) {
+    <div
+      class="celda"
+      [class.en-punto]="m % 60 === 0"
+      [attr.data-clave]="$index + 1 + '-' + m"
+      [style.background]="colorDe($index + 1, m)"
+    ></div>
+    } }
+  </div>
+  }
+</ion-content>
+
+@if (hayCambios()) {
+<ion-footer>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="descartar()">Descartar</ion-button>
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-button strong="true" [disabled]="guardando()" (click)="guardar()">Guardar horario</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-footer>
+}

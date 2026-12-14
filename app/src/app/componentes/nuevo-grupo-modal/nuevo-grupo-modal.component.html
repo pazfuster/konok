@@ -1,0 +1,57 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="cancelar()">Cancelar</ion-button>
+    </ion-buttons>
+    <ion-title>Nuevo grupo</ion-title>
+    <ion-buttons slot="end">
+      <ion-button strong="true" [disabled]="!valido()" (click)="crear()">Crear</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-list inset="true">
+    <ion-item>
+      <ion-input
+        label="Nombre"
+        labelPlacement="stacked"
+        placeholder="Amigas, Familia, Equipo..."
+        maxlength="40"
+        [value]="nombre()"
+        (ionInput)="nombre.set($event.detail.value ?? '')"
+      />
+    </ion-item>
+    <ion-item>
+      <ion-input
+        label="Máximo de personas (2 a 30)"
+        labelPlacement="stacked"
+        type="number"
+        min="2"
+        max="30"
+        [value]="maxPersonas()"
+        (ionInput)="maxPersonas.set(+($event.detail.value ?? 0))"
+      />
+    </ion-item>
+  </ion-list>
+
+  <p class="suave">¿Cuánto dura el grupo? Al terminar, se borra con todos sus datos.</p>
+  <ion-segment [value]="duracion()" (ionChange)="duracion.set($any($event.detail.value))">
+    @for (d of duraciones; track d.valor) {
+      <ion-segment-button [value]="d.valor">{{ d.texto }}</ion-segment-button>
+    }
+  </ion-segment>
+
+  <p class="suave">Color</p>
+  <div class="muestras">
+    @for (c of paleta; track c) {
+      <button
+        type="button"
+        [style.background]="c"
+        [class.elegido]="c === color()"
+        [attr.aria-label]="'Color ' + c"
+        (click)="color.set(c)"
+      ></button>
+    }
+  </div>
+</ion-content>

@@ -1,0 +1,61 @@
+.ayuda {
+  margin-top: 0;
+}
+
+.pinceles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+
+  ion-chip {
+    --color: #1b1a3a;
+    margin: 0;
+  }
+
+  // La actividad elegida se marca con un borde
+  .elegido {
+    outline: 2px solid var(--ion-text-color);
+  }
+
+  .goma {
+    --background: var(--konok-superficie);
+    --color: var(--ion-text-color);
+  }
+}
+
+.cuadricula {
+  display: grid;
+  grid-template-columns: 40px repeat(7, 1fr);
+  // Sin esto, al arrastrar el dedo la página se desplazaría en vez de pintar.
+  // Para desplazarse, se arrastra fuera de la cuadrícula.
+  touch-action: none;
+  user-select: none;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.cabecera {
+  text-align: center;
+  font-weight: 700;
+  padding-bottom: 4px;
+}
+
+.hora {
+  font-size: 0.7rem;
+  line-height: 1;
+  transform: translateY(-4px);
+  color: rgba(var(--ion-text-color-rgb), 0.6);
+}
+
+.celda {
+  height: 17px;
+  background: var(--konok-superficie);
+  border-left: 1px solid rgba(var(--ion-text-color-rgb), 0.08);
+  border-bottom: 1px dashed rgba(var(--ion-text-color-rgb), 0.06);
+  cursor: pointer;
+
+  &.en-punto {
+    border-top: 1px solid rgba(var(--ion-text-color-rgb), 0.12);
+  }
+}

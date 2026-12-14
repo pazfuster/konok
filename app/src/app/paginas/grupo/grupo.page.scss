@@ -1,0 +1,59 @@
+.miembros {
+  display: flex;
+  flex-wrap: wrap;
+
+  ion-chip {
+    --color: #1b1a3a;
+  }
+}
+
+.pequeno {
+  font-size: 0.85rem;
+}
+
+h2 {
+  margin-top: 28px;
+}
+
+.filtro {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+
+// Un día con sus huecos
+.dia {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(var(--ion-text-color-rgb), 0.08);
+
+  .nombre-dia {
+    width: 84px;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+
+  .huecos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+// Cada hueco es un botón menta
+.hueco {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--konok-menta);
+  color: #1b1a3a;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.salir {
+  margin-top: 32px;
+}

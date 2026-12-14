@@ -1,0 +1,63 @@
+/* Estilos globales de la app */
+
+/* CSS que necesitan los componentes de Ionic */
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/flex-utils.css';
+@import '@ionic/angular/css/text-alignment.css';
+
+/* Modo oscuro activado con una clase (lo decide la usuaria en Ajustes) */
+@import '@ionic/angular/css/palettes/dark.class.css';
+
+/* Títulos con Jost */
+h1,
+h2,
+h3,
+ion-title,
+.titulo {
+  font-family: var(--konok-fuente-titulos);
+  font-weight: 600;
+}
+
+/* El nombre KONOK arriba, centrado */
+ion-title.marca {
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+/* Texto secundario */
+.suave {
+  color: rgba(var(--ion-text-color-rgb), 0.6);
+}
+
+/* Mensaje cuando una lista está vacía */
+.vacio {
+  padding: 32px 16px;
+  text-align: center;
+  color: rgba(var(--ion-text-color-rgb), 0.6);
+}
+
+/* Muestras de color para elegir actividad o grupo */
+.muestras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 0;
+
+  button {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+
+    &.elegido {
+      border-color: var(--ion-text-color);
+    }
+  }
+}
