@@ -11,6 +11,8 @@ import { DataSource, MoreThan, Repository } from 'typeorm';
 import { CrearGrupoDto, DuracionVinculo } from './dto/crear-grupo.dto';
 import { Grupo } from './grupo.entity';
 import { Invitacion } from './invitacion.entity';
+import { Quedada } from '../quedadas/quedada.entity';
+import { Respuesta } from '../quedadas/respuesta.entity';
 import { Miembro } from './miembro.entity';
 
 const MAX_GRUPOS_CREADOS = 20;
@@ -156,7 +158,25 @@ export class GruposService {
         'La creadora no puede salir del grupo, pero puede borrarlo',
       );
     }
-    await this.miembros.delete({ grupoId: grupo.id, usuariaId });
+    // Al salir se borra todo lo suyo en ese grupo, de una vez
+    await this.dataSource.transaction(async (bd) => {
+      // sus respuestas a las quedadas del grupo (y así se liberan sus franjas)
+      await bd
+        .createQueryBuilder()
+        .delete()
+        .from(Respuesta)
+        .where('"usuariaId" = :usuariaId', { usuariaId })
+        .andWhere(
+          '"quedadaId" IN (SELECT id FROM quedadas WHERE "grupoId" = :grupoId)',
+          {
+            grupoId: grupo.id,
+          },
+        )
+        .execute();
+      // las quedadas que había propuesto ella
+      await bd.delete(Quedada, { grupoId: grupo.id, proponenteId: usuariaId });
+      await bd.delete(Miembro, { grupoId: grupo.id, usuariaId });
+    });
   }
 
   // ---------- Invitaciones ----------

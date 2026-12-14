@@ -1,5 +1,7 @@
 import {
+  cabeEnUnHueco,
   calcularHuecos,
+  clavesDeFranjas,
   DatosCalculo,
   lunesDeLaSemana,
   sumarDias,
@@ -173,5 +175,23 @@ describe('fechas', () => {
     expect(lunesDeLaSemana('2026-12-14')).toBe('2026-12-14'); // lunes
     expect(lunesDeLaSemana('2026-12-17')).toBe('2026-12-14'); // jueves
     expect(lunesDeLaSemana('2027-01-03')).toBe('2026-12-28'); // domingo
+  });
+});
+
+describe('ayudantes de quedadas', () => {
+  it('clavesDeFranjas da una clave por cada media hora', () => {
+    expect(clavesDeFranjas('2026-12-21', 600, 90)).toEqual([
+      '2026-12-21-600',
+      '2026-12-21-630',
+      '2026-12-21-660',
+    ]);
+  });
+
+  it('cabeEnUnHueco exige que el plan entero quepa', () => {
+    const huecos = [{ inicio: 600, fin: 720 }];
+    expect(cabeEnUnHueco(huecos, 600, 120)).toBe(true); // justo
+    expect(cabeEnUnHueco(huecos, 630, 60)).toBe(true); // dentro
+    expect(cabeEnUnHueco(huecos, 660, 90)).toBe(false); // se sale por el final
+    expect(cabeEnUnHueco(huecos, 570, 60)).toBe(false); // empieza antes
   });
 });

@@ -1,4 +1,11 @@
-import { Column, Entity, Index, ManyToOne, PrimaryColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryColumn,
+} from 'typeorm';
 import { Usuaria } from '../usuarias/usuaria.entity';
 import { Quedada } from './quedada.entity';
 
@@ -25,8 +32,10 @@ export class Respuesta {
   @ManyToOne(() => Quedada, (quedada) => quedada.respuestas, {
     onDelete: 'CASCADE',
   })
+  @JoinColumn({ name: 'quedadaId' })
   quedada: Quedada;
 
   @ManyToOne(() => Usuaria, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'usuariaId' })
   usuaria: Usuaria;
 }

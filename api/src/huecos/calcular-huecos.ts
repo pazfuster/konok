@@ -86,6 +86,34 @@ function yaHaPasado(fecha: string, minuto: number, ahora: Momento) {
   );
 }
 
+// Las claves de las medias horas que ocupa un plan: '2026-12-14-600', ...
+export function clavesDeFranjas(
+  fecha: string,
+  minutoInicio: number,
+  duracionMinutos: number,
+) {
+  const claves: string[] = [];
+  for (
+    let m = minutoInicio;
+    m < minutoInicio + duracionMinutos;
+    m += MINUTOS_FRANJA
+  ) {
+    claves.push(`${fecha}-${m}`);
+  }
+  return claves;
+}
+
+// ¿Cabe un plan entero dentro de alguno de los huecos?
+export function cabeEnUnHueco(
+  huecos: Hueco[],
+  minutoInicio: number,
+  duracionMinutos: number,
+) {
+  return huecos.some(
+    (h) => h.inicio <= minutoInicio && minutoInicio + duracionMinutos <= h.fin,
+  );
+}
+
 // ---------- Fechas sin horas ni zonas horarias ----------
 // Trabajamos en UTC solo para sumar días al calendario; así el cambio
 // de hora (horario de verano) no nos puede descuadrar nada.

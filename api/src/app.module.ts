@@ -15,6 +15,7 @@ import { FranjaOcupada } from './horario/franja-ocupada.entity';
 import { HorarioModule } from './horario/horario.module';
 import { HuecosModule } from './huecos/huecos.module';
 import { Quedada } from './quedadas/quedada.entity';
+import { QuedadasModule } from './quedadas/quedadas.module';
 import { Respuesta } from './quedadas/respuesta.entity';
 import { SaludController } from './salud/salud.controller';
 import { Usuaria } from './usuarias/usuaria.entity';
@@ -58,6 +59,7 @@ import { UsuariasModule } from './usuarias/usuarias.module';
     HorarioModule,
     GruposModule,
     HuecosModule,
+    QuedadasModule,
   ],
   controllers: [SaludController],
   // Guards globales: se aplican a todos los endpoints, en este orden
