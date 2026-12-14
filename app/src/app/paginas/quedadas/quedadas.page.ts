@@ -15,6 +15,7 @@ import { FilaQuedadaComponent } from '../../componentes/fila-quedada/fila-quedad
 import { AccionesQuedadaService } from '../../core/acciones-quedada.service';
 import { ApiService } from '../../core/api.service';
 import { AvisosService } from '../../core/avisos.service';
+import { ContadoresService } from '../../core/contadores.service';
 import { fechaCorta, horaTexto } from '../../core/formato';
 import type { MisQuedadas, Quedada, ValorRespuesta } from '../../core/modelos';
 
@@ -39,6 +40,7 @@ export class QuedadasPage implements ViewWillEnter {
   private readonly api = inject(ApiService);
   private readonly avisos = inject(AvisosService);
   private readonly acciones = inject(AccionesQuedadaService);
+  private readonly contadores = inject(ContadoresService);
 
   readonly datos = signal<MisQuedadas | null>(null);
   readonly verPasadas = signal(false);
@@ -54,7 +56,9 @@ export class QuedadasPage implements ViewWillEnter {
 
   async cargar(evento?: RefresherCustomEvent) {
     try {
-      this.datos.set(await this.api.misQuedadas());
+      const datos = await this.api.misQuedadas();
+      this.datos.set(datos);
+      this.contadores.sinResponder.set(datos.pendientes.length);
     } catch (error) {
       await this.avisos.error(error);
     } finally {

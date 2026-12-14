@@ -1,28 +1,151 @@
-h2 {
-  margin-top: 4px;
+// La N de KONOK en coral
+.marca b {
+  color: var(--konok-coral);
+  font-weight: inherit;
 }
 
-// Cada grupo es una tarjeta de su color pastel
-.grupo {
-  display: block;
-  padding: 16px 18px;
-  margin-bottom: 12px;
+// El número de avisos sin leer, encima de la campana
+.numero {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--konok-coral);
+  color: #1b1a3a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--konok-menta, #ddf4ef);
+  color: #1b1a3a; // los pastel son claros también en modo oscuro
+  font-weight: 700;
+}
+
+.hola {
+  font-size: 1.75rem;
+  margin: 4px 0 14px;
+}
+
+.empezar {
+  padding: 16px;
+  margin-bottom: 14px;
+
+  .titulo {
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 4px 0 12px;
+  }
+}
+
+// Las tarjetas grandes que se pueden tocar
+.grande {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
   border-radius: 18px;
-  color: #1b1a3a; // siempre tinta: los pastel son claros también en modo oscuro
+  background: #ddf4ef;
+  color: #1b1a3a;
   text-decoration: none;
 
-  .nombre {
-    display: block;
-    font-size: 1.25rem;
-    margin-bottom: 4px;
+  ion-icon {
+    font-size: 26px;
+    flex: none;
   }
 
-  .datos {
-    font-size: 0.9rem;
-    opacity: 0.75;
+  span {
+    display: flex;
+    flex-direction: column;
+  }
+
+  small {
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+
+  &.alterna {
+    background: var(--konok-tarjeta);
+    color: var(--ion-text-color);
+    border: 1px solid var(--konok-linea);
+  }
+
+  &.proxima {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    background: #ffe1d8;
+
+    b {
+      font-size: 1.1rem;
+    }
+
+    .etiqueta {
+      font-weight: 700;
+      color: #9a2e12;
+      opacity: 1;
+    }
   }
 }
 
-ion-button {
-  margin-top: 20px;
+.punto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--konok-coral);
+  flex: none;
+}
+
+// Cada grupo de la lista
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: var(--ion-text-color);
+  text-decoration: none;
+  border-top: 1px solid var(--konok-linea);
+
+  &:first-child {
+    border-top: 0;
+  }
+
+  .texto {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .suave {
+    font-size: 0.85rem;
+  }
+
+  ion-icon {
+    color: var(--konok-suave);
+  }
+}
+
+// Que el botón flotante no tape el último grupo
+ion-content::part(scroll) {
+  padding-bottom: 80px;
+}
+
+.invitar {
+  --box-shadow: 0 6px 18px rgba(27, 26, 58, 0.22);
+  height: 48px;
+  font-weight: 700;
 }

@@ -37,3 +37,9 @@
   color: #1b1a3a;
   font-size: 1.3rem;
 }
+
+// La N en coral, como en el logo
+.logo b {
+  color: var(--konok-coral);
+  font-weight: inherit;
+}

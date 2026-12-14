@@ -1,0 +1,29 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Enlace listo</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cerrar()">Hecho</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="tarjeta caja">
+    <b>Envíaselo por WhatsApp, Instagram o donde quieras</b>
+    <div class="enlace">{{ enlace }}</div>
+    @if (puedeCompartir) {
+      <ion-button expand="block" shape="round" (click)="compartir()">
+        <ion-icon slot="start" name="share-social-outline" aria-hidden="true" />
+        Compartir
+      </ion-button>
+    }
+    <ion-button expand="block" shape="round" [fill]="puedeCompartir ? 'outline' : 'solid'" (click)="copiar()">
+      <ion-icon slot="start" name="copy-outline" aria-hidden="true" />
+      Copiar enlace
+    </ion-button>
+    <p class="nota">
+      Sirve para entrar en «{{ nombreGrupo }}» ({{ maxPersonas }} personas como máximo) y caduca en 7 días. Puedes
+      anularlo desde el grupo. Solo tú puedes invitar a más gente.
+    </p>
+  </div>
+</ion-content>

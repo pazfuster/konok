@@ -1,10 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { RefresherCustomEvent, ViewWillEnter } from '@ionic/angular';
 import {
   IonButton,
   IonButtons,
   IonContent,
+  IonFab,
   IonHeader,
   IonIcon,
   IonRefresher,
@@ -15,13 +16,19 @@ import {
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, settingsOutline } from 'ionicons/icons';
+import { add, chevronForward, createOutline, notificationsOutline } from 'ionicons/icons';
 
+import { EnlaceListoModalComponent } from '../../componentes/enlace-listo-modal/enlace-listo-modal.component';
 import { NuevoGrupoModalComponent } from '../../componentes/nuevo-grupo-modal/nuevo-grupo-modal.component';
 import { ApiService } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { AvisosService } from '../../core/avisos.service';
-import { diaDeInstante } from '../../core/formato';
-import type { Grupo, NuevoGrupo } from '../../core/modelos';
+import { ContadoresService } from '../../core/contadores.service';
+import { fechaLarga, horaTexto } from '../../core/formato';
+import type { Grupo, MisQuedadas, NuevoGrupo, Quedada } from '../../core/modelos';
+
+// Duración de los huecos que se cuentan en cada grupo: 2 horas
+const MINUTOS_HUECO = 120;
 
 @Component({
   selector: 'app-inicio',
@@ -35,6 +42,7 @@ import type { Grupo, NuevoGrupo } from '../../core/modelos';
     IonButton,
     IonIcon,
     IonContent,
+    IonFab,
     IonRefresher,
     IonRefresherContent,
     IonSpinner,
@@ -46,12 +54,25 @@ export class InicioPage implements ViewWillEnter {
   private readonly avisos = inject(AvisosService);
   private readonly modales = inject(ModalController);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  protected readonly contadores = inject(ContadoresService);
 
   readonly grupos = signal<Grupo[] | null>(null); // null = cargando
-  readonly diaDeInstante = diaDeInstante;
+  readonly quedadas = signal<MisQuedadas | null>(null);
+  readonly horarioVacio = signal(false);
+  // Cuántos huecos de 2 h tiene cada grupo esta semana (id -> número)
+  readonly huecosPorGrupo = signal<Record<string, number>>({});
+
+  // Solo el primer nombre: "Hola, Paz"
+  readonly nombre = computed(() => this.auth.usuaria()?.nombre.split(' ')[0] ?? '');
+
+  // La primera quedada a la que voy (o que he propuesto)
+  readonly proxima = computed<Quedada | null>(
+    () => this.quedadas()?.proximas.find((q) => q.miRespuesta === 'voy' || q.soyProponente) ?? null,
+  );
 
   constructor() {
-    addIcons({ add, settingsOutline });
+    addIcons({ add, chevronForward, createOutline, notificationsOutline });
   }
 
   // Cada vez que se entra en la pantalla, por si algo ha cambiado
@@ -61,7 +82,18 @@ export class InicioPage implements ViewWillEnter {
 
   async cargar(evento?: RefresherCustomEvent) {
     try {
-      this.grupos.set(await this.api.grupos());
+      const [grupos, quedadas, horario, avisos] = await Promise.all([
+        this.api.grupos(),
+        this.api.misQuedadas(),
+        this.api.horario(),
+        this.api.avisosSinLeer(),
+      ]);
+      this.grupos.set(grupos);
+      this.quedadas.set(quedadas);
+      this.horarioVacio.set(horario.franjas.length === 0);
+      this.contadores.avisosSinLeer.set(avisos.total);
+      this.contadores.sinResponder.set(quedadas.pendientes.length);
+      void this.contarHuecos(grupos); // sin esperar: la lista ya se ve
     } catch (error) {
       await this.avisos.error(error);
     } finally {
@@ -69,13 +101,53 @@ export class InicioPage implements ViewWillEnter {
     }
   }
 
-  async crearGrupo() {
+  // Pide los huecos de cada grupo a la vez. Solo llegan números:
+  // el cálculo se hace en el servidor, como siempre.
+  private async contarHuecos(grupos: Grupo[]) {
+    const cuentas = await Promise.all(
+      grupos.map(async (g) => {
+        try {
+          const huecos = await this.api.huecos(g.id, MINUTOS_HUECO);
+          const total = huecos.semanas[0].dias.reduce((suma, d) => suma + d.huecos.length, 0);
+          return [g.id, total] as const;
+        } catch {
+          return [g.id, -1] as const; // -1: no se ha podido calcular
+        }
+      }),
+    );
+    this.huecosPorGrupo.set(Object.fromEntries(cuentas));
+  }
+
+  textoHuecos(grupo: Grupo) {
+    const n = this.huecosPorGrupo()[grupo.id];
+    if (n === undefined || n < 0) return '';
+    if (n === 0) return ' · sin huecos de 2 h esta semana';
+    return ` · ${n} ${n === 1 ? 'hueco' : 'huecos'} de 2 h esta semana`;
+  }
+
+  fecha(q: Quedada) {
+    return fechaLarga(q.fecha);
+  }
+
+  horas(q: Quedada) {
+    return `${horaTexto(q.minutoInicio)} – ${horaTexto(q.minutoInicio + q.duracionMinutos)}`;
+  }
+
+  // El botón "Invitar": crea un grupo y su primer enlace, listo para enviar
+  async invitar() {
     const modal = await this.modales.create({ component: NuevoGrupoModalComponent });
     await modal.present();
     const { data } = await modal.onWillDismiss<NuevoGrupo>();
     if (!data) return;
     try {
       const grupo = await this.api.crearGrupo(data);
+      const invitacion = await this.api.crearInvitacion(grupo.id);
+      const ventana = await this.modales.create({
+        component: EnlaceListoModalComponent,
+        componentProps: { enlace: invitacion.enlace, nombreGrupo: grupo.nombre, maxPersonas: grupo.maxPersonas },
+      });
+      await ventana.present();
+      await ventana.onWillDismiss();
       await this.router.navigateByUrl(`/inicio/grupos/${grupo.id}`);
     } catch (error) {
       await this.avisos.error(error);

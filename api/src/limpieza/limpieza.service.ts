@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { DataSource, LessThan, LessThanOrEqual } from 'typeorm';
+import { Aviso } from '../avisos/aviso.entity';
 import { Grupo } from '../grupos/grupo.entity';
 import { Invitacion } from '../grupos/invitacion.entity';
 import { ahoraEnMadrid, ZONA_HORARIA } from '../huecos/zona-horaria';
@@ -9,6 +10,8 @@ import { restarMeses } from './restar-meses';
 
 // Meses que se guardan las quedadas pasadas
 export const MESES_QUEDADAS_PASADAS = 3;
+// Días que se guardan los avisos
+export const DIAS_AVISOS = 60;
 
 // Borra sola los datos que ya no hacen falta (guardar lo mínimo).
 @Injectable()
@@ -63,7 +66,15 @@ export class LimpiezaService implements OnApplicationBootstrap {
     });
     const anuladas = await invitaciones.delete({ anulada: true });
 
+    // 4. Avisos de hace más de 60 días
+    const avisos = await this.datos.getRepository(Aviso).delete({
+      creadoEn: LessThan(
+        new Date(ahora.getTime() - DIAS_AVISOS * 24 * 3600 * 1000),
+      ),
+    });
+
     return {
+      avisos: avisos.affected ?? 0,
       grupos: grupos.affected ?? 0,
       quedadas: quedadas.affected ?? 0,
       invitaciones: (caducadas.affected ?? 0) + (anuladas.affected ?? 0),

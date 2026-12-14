@@ -3,6 +3,7 @@ import {
   duracionTexto,
   fechaCorta,
   fechaLarga,
+  haceCuanto,
   horaTexto,
   hoyEnMadrid,
   lunesDe,
@@ -51,5 +52,14 @@ describe('formato', () => {
 
   it('diasEntre cuenta los días', () => {
     expect(diasEntre('2026-12-14', '2026-12-20')).toBe(6);
+  });
+
+  it('haceCuanto', () => {
+    const ahora = new Date('2026-12-14T12:00:00Z');
+    expect(haceCuanto('2026-12-14T11:59:40Z', ahora)).toBe('ahora');
+    expect(haceCuanto('2026-12-14T11:45:00Z', ahora)).toBe('hace 15 min');
+    expect(haceCuanto('2026-12-14T09:00:00Z', ahora)).toBe('hace 3 h');
+    expect(haceCuanto('2026-12-13T10:00:00Z', ahora)).toBe('ayer');
+    expect(haceCuanto('2026-12-10T12:00:00Z', ahora)).toBe('hace 4 días');
   });
 });

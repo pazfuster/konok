@@ -19,6 +19,7 @@ import { copyOutline } from 'ionicons/icons';
 import { AccionesQuedadaService } from '../../core/acciones-quedada.service';
 import { ApiService } from '../../core/api.service';
 import { AvisosService } from '../../core/avisos.service';
+import { ContadoresService } from '../../core/contadores.service';
 import { estadoQuedada } from '../../core/estado-quedada';
 import { fechaLarga, horaTexto } from '../../core/formato';
 import type { Quedada, ValorRespuesta } from '../../core/modelos';
@@ -46,6 +47,7 @@ export class QuedadaPage implements ViewWillEnter {
   private readonly avisos = inject(AvisosService);
   private readonly acciones = inject(AccionesQuedadaService);
   private readonly router = inject(Router);
+  private readonly contadores = inject(ContadoresService);
 
   readonly id = input.required<string>(); // el :id de la URL
   readonly quedada = signal<Quedada | null>(null);
@@ -88,6 +90,7 @@ export class QuedadaPage implements ViewWillEnter {
     this.ocupada.set(true);
     if (await this.acciones.responder(q, valor)) {
       this.quedada.set(await this.api.quedada(q.id));
+      void this.contadores.actualizar();
     }
     this.ocupada.set(false);
   }

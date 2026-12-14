@@ -125,3 +125,25 @@ export interface MisQuedadas {
   proximas: Quedada[];
   pasadas: Quedada[];
 }
+
+// ---------- Avisos (la campana) ----------
+
+export type TipoAviso = 'propuesta' | 'cancelada' | 'no_puede' | 'nueva_miembro' | 'caduca' | 'revisar';
+
+export interface Aviso {
+  id: string;
+  tipo: TipoAviso;
+  texto: string;
+  detalle: string;
+  enlace: string | null; // la pantalla que se abre al tocarlo
+  leido: boolean;
+  creadoEn: string;
+}
+
+export interface PreferenciasAvisos {
+  propuestas: boolean;
+  noPuede: boolean;
+  nuevaMiembro: boolean;
+  caducidad: boolean;
+  revisar: boolean;
+}

@@ -1,0 +1,9 @@
+// Los textos de los interruptores pueden ocupar dos líneas
+ion-toggle::part(label) {
+  white-space: normal;
+}
+
+ion-list-header ion-label {
+  font-size: 0.95rem;
+  color: var(--konok-suave);
+}

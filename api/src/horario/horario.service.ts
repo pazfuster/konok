@@ -9,6 +9,7 @@ import { Actividad } from './actividad.entity';
 import { CambiarActividadDto, CrearActividadDto } from './dto/actividad.dto';
 import { FranjaDto } from './dto/guardar-franjas.dto';
 import { FranjaOcupada } from './franja-ocupada.entity';
+import { Usuaria } from '../usuarias/usuaria.entity';
 
 const MAX_ACTIVIDADES = 20;
 
@@ -96,6 +97,8 @@ export class HorarioService {
     // Así nunca se queda la semana a medias si algo falla.
     await this.dataSource.transaction(async (bd) => {
       await bd.delete(FranjaOcupada, { usuariaId });
+      // Para el recordatorio de "¿Sigue igual tu horario?"
+      await bd.update(Usuaria, usuariaId, { horarioRevisadoEn: new Date() });
       if (franjas.length > 0) {
         await bd.insert(
           FranjaOcupada,

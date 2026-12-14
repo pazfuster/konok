@@ -17,6 +17,7 @@ import {
 import { addIcons } from 'ionicons';
 import { chevronBack, chevronForward, ellipsisHorizontal, personAddOutline, shareSocialOutline } from 'ionicons/icons';
 
+import { EnlaceListoModalComponent } from '../../componentes/enlace-listo-modal/enlace-listo-modal.component';
 import { FilaQuedadaComponent } from '../../componentes/fila-quedada/fila-quedada.component';
 import { ProponerModalComponent } from '../../componentes/proponer-modal/proponer-modal.component';
 import { ApiService } from '../../core/api.service';
@@ -215,7 +216,15 @@ export class GrupoPage implements ViewWillEnter {
     try {
       const invitacion = await this.api.crearInvitacion(this.id());
       await this.cargarInvitaciones();
-      await this.compartir(invitacion);
+      const ventana = await this.modales.create({
+        component: EnlaceListoModalComponent,
+        componentProps: {
+          enlace: invitacion.enlace,
+          nombreGrupo: this.grupo()?.nombre,
+          maxPersonas: this.grupo()?.maxPersonas,
+        },
+      });
+      await ventana.present();
     } catch (error) {
       await this.avisos.error(error);
     }

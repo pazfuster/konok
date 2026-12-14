@@ -14,6 +14,7 @@ import {
   Not,
   Repository,
 } from 'typeorm';
+import { AvisosService } from '../avisos/avisos.service';
 import { Grupo } from '../grupos/grupo.entity';
 import { Miembro } from '../grupos/miembro.entity';
 import { cabeEnUnHueco, sumarDias } from '../huecos/calcular-huecos';
@@ -38,6 +39,7 @@ export class QuedadasService {
     @InjectRepository(Respuesta)
     private readonly respuestas: Repository<Respuesta>,
     private readonly huecosService: HuecosService,
+    private readonly avisosService: AvisosService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -76,6 +78,16 @@ export class QuedadasService {
       });
       return quedada.id;
     });
+    await this.avisosService.alProponer(
+      {
+        id,
+        grupoId: grupo.id,
+        fecha,
+        minutoInicio,
+        duracionMinutos,
+      } as Quedada,
+      yoId,
+    );
     const [creada] = await this.cargar({ id }, yoId);
     return creada;
   }
@@ -101,11 +113,19 @@ export class QuedadasService {
     // save hace INSERT si no había respuesta y UPDATE si ya la había.
     // Con "No puedo", la franja deja de estar bloqueada sola: el bloqueo
     // se calcula a partir de los "Voy" que existen en cada momento.
+    const antes = await this.respuestas.findOneBy({
+      quedadaId: quedada.id,
+      usuariaId: yoId,
+    });
     await this.respuestas.save({
       quedadaId: quedada.id,
       usuariaId: yoId,
       valor,
     });
+    // Se avisa a quien la propuso solo cuando cambia a "No puedo"
+    if (valor === ValorRespuesta.NO_PUEDO && antes?.valor !== valor) {
+      await this.avisosService.alNoPoder(quedada, yoId);
+    }
     const [actualizada] = await this.cargar({ id: quedada.id }, yoId);
     return actualizada;
   }
@@ -117,6 +137,7 @@ export class QuedadasService {
     if (this.haEmpezado(quedada)) {
       throw new BadRequestException('Esta quedada ya ha empezado');
     }
+    await this.avisosService.alCancelar(quedada, yoId);
     await this.quedadas.delete(quedada.id); // CASCADE borra las respuestas
   }
 

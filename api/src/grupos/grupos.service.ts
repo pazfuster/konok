@@ -14,6 +14,7 @@ import { Invitacion } from './invitacion.entity';
 import { Quedada } from '../quedadas/quedada.entity';
 import { Respuesta } from '../quedadas/respuesta.entity';
 import { Miembro } from './miembro.entity';
+import { AvisosService } from '../avisos/avisos.service';
 
 const MAX_GRUPOS_CREADOS = 20;
 const DIAS_INVITACION = 7;
@@ -61,6 +62,7 @@ export class GruposService {
     private readonly invitaciones: Repository<Invitacion>,
     private readonly dataSource: DataSource,
     private readonly config: ConfigService,
+    private readonly avisosService: AvisosService,
   ) {}
 
   // ---------- Grupos ----------
@@ -250,7 +252,7 @@ export class GruposService {
   async unirse(codigo: string, usuariaId: string) {
     // Transacción con bloqueo: si dos personas se unen a la vez al
     // último hueco libre, la segunda espera y ve que ya está completo.
-    return this.dataSource.transaction(async (bd) => {
+    const { grupoId, nueva } = await this.dataSource.transaction(async (bd) => {
       const invitacion = await this.buscarInvitacionValida(
         codigo,
         bd.getRepository(Invitacion),
@@ -262,15 +264,18 @@ export class GruposService {
       const grupoId = grupo!.id;
 
       if (await bd.existsBy(Miembro, { grupoId, usuariaId })) {
-        return { grupoId }; // ya estaba: no hace falta hacer nada
+        return { grupoId, nueva: false }; // ya estaba: no hay nada que hacer
       }
       const numMiembros = await bd.countBy(Miembro, { grupoId });
       if (numMiembros >= grupo!.maxPersonas) {
         throw new ConflictException('El grupo está completo');
       }
       await bd.insert(Miembro, { grupoId, usuariaId });
-      return { grupoId };
+      return { grupoId, nueva: true };
     });
+    // Fuera de la transacción: el aviso no debe bloquear la tabla
+    if (nueva) await this.avisosService.alUnirse(grupoId, usuariaId);
+    return { grupoId };
   }
 
   // ---------- Ayudantes ----------

@@ -1,9 +1,21 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title class="marca">KONOK</ion-title>
+    <ion-buttons slot="start">
+      <ion-button
+        routerLink="/inicio/avisos"
+        [attr.aria-label]="'Avisos' + (contadores.avisosSinLeer() ? ', ' + contadores.avisosSinLeer() + ' sin leer' : '')"
+      >
+        <ion-icon slot="icon-only" name="notifications-outline" />
+        @if (contadores.avisosSinLeer() > 0) {
+        <span class="numero" aria-hidden="true">{{ contadores.avisosSinLeer() }}</span>
+        }
+      </ion-button>
+    </ion-buttons>
+    <!-- La marca, con la N en coral como en el logo -->
+    <ion-title class="marca"><span role="img" aria-label="KONOK">KO<b>N</b>OK</span></ion-title>
     <ion-buttons slot="end">
-      <ion-button routerLink="/inicio/ajustes" aria-label="Ajustes">
-        <ion-icon slot="icon-only" name="settings-outline" />
+      <ion-button routerLink="/inicio/ajustes" aria-label="Tu perfil y ajustes">
+        <span class="avatar" aria-hidden="true">{{ nombre().charAt(0).toUpperCase() }}</span>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -14,23 +26,66 @@
     <ion-refresher-content />
   </ion-refresher>
 
-  <h2>Tus grupos</h2>
+  <h1 class="hola">Hola, {{ nombre() }}</h1>
 
-  @if (grupos(); as lista) { @for (g of lista; track g.id) {
-  <a class="grupo" [routerLink]="['/inicio/grupos', g.id]" [style.background]="g.color">
-    <span class="titulo nombre">{{ g.nombre }}</span>
-    <span class="datos">
-      {{ g.numMiembros }} de {{ g.maxPersonas }} personas · hasta el {{ diaDeInstante(g.caducaEn) }}
+  @if (grupos(); as lista) {
+  <!-- Sin horario no hay huecos: lo primero es rellenarlo -->
+  @if (horarioVacio()) {
+  <div class="tarjeta empezar">
+    <b class="titulo">Empieza por tu horario</b>
+    <p class="suave">Así KONOK puede encontrar tus huecos. Solo lo verás tú.</p>
+    <a class="grande" routerLink="/mi-horario">
+      <ion-icon name="create-outline" aria-hidden="true" />
+      <span><b>Rellenarlo a mano</b><small>Pinta tus horas ocupadas</small></span>
+    </a>
+  </div>
+  } @if (contadores.sinResponder() > 0) {
+  <a class="grande alterna" routerLink="/quedadas">
+    <span class="punto" aria-hidden="true"></span>
+    <span>
+      <b
+        >{{ contadores.sinResponder() }} {{ contadores.sinResponder() === 1 ? 'quedada' : 'quedadas' }} sin responder</b
+      >
+      <small>Toca para contestar</small>
     </span>
   </a>
-  } @empty {
-  <p class="vacio">Aún no tienes grupos.<br />Crea uno e invita a tu gente para ver vuestros huecos.</p>
+  } @if (proxima(); as q) {
+  <a class="grande proxima" [routerLink]="['/quedadas', q.id]">
+    <small class="etiqueta">PRÓXIMA QUEDADA</small>
+    <b>{{ fecha(q) }} · {{ horas(q) }}</b>
+    <small>{{ q.grupo.nombre }} · {{ q.van.length }} van{{ q.lugar ? ' · ' + q.lugar : '' }}</small>
+  </a>
+  }
+
+  <h2 class="seccion">Grupos</h2>
+  @if (lista.length > 0) {
+  <div class="tarjeta">
+    @for (g of lista; track g.id) {
+    <a class="fila" [routerLink]="['/inicio/grupos', g.id]">
+      <span class="avatar" [style.background]="g.color" aria-hidden="true">{{ g.nombre.charAt(0).toUpperCase() }}</span>
+      <span class="texto">
+        <b>{{ g.nombre }}</b>
+        <span class="suave"
+          >{{ g.numMiembros }} {{ g.numMiembros === 1 ? 'persona' : 'personas' }}{{ textoHuecos(g) }}</span
+        >
+      </span>
+      <ion-icon name="chevron-forward" aria-hidden="true" />
+    </a>
+    }
+  </div>
+  } @else {
+  <div class="tarjeta empezar">
+    <b>Invita a alguien para ver vuestros huecos</b>
+    <p class="suave">Toca «Invitar», ponle nombre al grupo y comparte el enlace por WhatsApp o donde quieras.</p>
+  </div>
   } } @else {
   <div class="vacio"><ion-spinner /></div>
   }
 
-  <ion-button expand="block" shape="round" (click)="crearGrupo()">
-    <ion-icon slot="start" name="add" aria-hidden="true" />
-    Crear grupo
-  </ion-button>
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-button shape="round" class="invitar" (click)="invitar()">
+      <ion-icon slot="start" name="add" aria-hidden="true" />
+      Invitar
+    </ion-button>
+  </ion-fab>
 </ion-content>

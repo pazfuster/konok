@@ -1,0 +1,13 @@
+.caja {
+  padding: 16px;
+}
+
+.enlace {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--konok-superficie);
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}

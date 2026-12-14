@@ -25,6 +25,21 @@
     </ion-item>
   </ion-list>
 
+  @if (preferencias(); as p) {
+  <ion-list inset="true">
+    <ion-list-header>
+      <ion-label>Avisos en la app</ion-label>
+    </ion-list-header>
+    @for (tipo of tiposDeAviso; track tipo.clave) {
+    <ion-item>
+      <ion-toggle [checked]="p[tipo.clave]" (ionChange)="cambiarAviso(tipo.clave, $event.detail.checked)">
+        {{ tipo.texto }}
+      </ion-toggle>
+    </ion-item>
+    }
+  </ion-list>
+  }
+
   <ion-list inset="true">
     <ion-item routerLink="/privacidad" detail="true">
       <ion-label>Política de privacidad</ion-label>

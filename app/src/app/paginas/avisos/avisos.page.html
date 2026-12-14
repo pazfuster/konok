@@ -1,0 +1,43 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/inicio" text="" />
+    </ion-buttons>
+    <ion-title>Avisos</ion-title>
+    @if (haySinLeer()) {
+    <ion-buttons slot="end">
+      <ion-button (click)="marcarTodos()">Marcar leídos</ion-button>
+    </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  @if (avisos(); as lista) { @if (lista.length > 0) {
+  <div class="tarjeta">
+    @for (a of lista; track a.id) {
+    <button type="button" class="aviso" [class.sin-leer]="!a.leido" (click)="abrir(a)">
+      <span class="punto" aria-hidden="true"></span>
+      <span class="texto">
+        <b>{{ a.texto }}<span class="solo-lector">{{ a.leido ? '' : ' (sin leer)' }}</span></b>
+        <span class="suave">{{ a.detalle }}</span>
+        <span class="cuando">{{ haceCuanto(a.creadoEn) }}</span>
+      </span>
+      @if (a.enlace) {
+      <ion-icon name="chevron-forward" aria-hidden="true" />
+      }
+    </button>
+    }
+  </div>
+  } @else {
+  <p class="vacio">No tienes avisos.</p>
+  }
+  <p class="suave pie">Elige qué avisos recibes en <a routerLink="/inicio/ajustes">Ajustes</a>.</p>
+  } @else {
+  <div class="vacio"><ion-spinner /></div>
+  }
+</ion-content>

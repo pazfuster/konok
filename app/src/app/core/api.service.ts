@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 
 import type {
   Actividad,
+  Aviso,
   Franja,
   Grupo,
   GrupoDetalle,
@@ -14,6 +15,7 @@ import type {
   MisQuedadas,
   NuevaQuedada,
   NuevoGrupo,
+  PreferenciasAvisos,
   Quedada,
   Usuaria,
   ValorRespuesta,
@@ -149,5 +151,31 @@ export class ApiService {
 
   cancelarQuedada(quedadaId: string) {
     return this.pedir(this.http.delete<void>(`${API}/quedadas/${quedadaId}`));
+  }
+
+  // ---------- Avisos ----------
+
+  avisos() {
+    return this.pedir(this.http.get<Aviso[]>(`${API}/avisos`));
+  }
+
+  avisosSinLeer() {
+    return this.pedir(this.http.get<{ total: number }>(`${API}/avisos/no-leidos`));
+  }
+
+  marcarAvisoLeido(id: string) {
+    return this.pedir(this.http.put<void>(`${API}/avisos/${id}/leido`, {}));
+  }
+
+  marcarAvisosLeidos() {
+    return this.pedir(this.http.post<void>(`${API}/avisos/leidos`, {}));
+  }
+
+  preferenciasAvisos() {
+    return this.pedir(this.http.get<PreferenciasAvisos>(`${API}/avisos/preferencias`));
+  }
+
+  cambiarPreferenciasAvisos(cambios: Partial<PreferenciasAvisos>) {
+    return this.pedir(this.http.patch<PreferenciasAvisos>(`${API}/avisos/preferencias`, cambios));
   }
 }

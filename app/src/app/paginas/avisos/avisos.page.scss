@@ -1,0 +1,70 @@
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--konok-linea);
+  color: var(--ion-text-color);
+  font: inherit;
+  text-align: left;
+
+  &:first-child {
+    border-top: 0;
+  }
+
+  .texto {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  b {
+    font-weight: 500;
+  }
+
+  .suave,
+  .cuando {
+    font-size: 0.85rem;
+  }
+
+  .cuando {
+    color: var(--konok-suave);
+    font-size: 0.75rem;
+  }
+
+  ion-icon {
+    color: var(--konok-suave);
+  }
+}
+
+// El punto coral solo en los que no se han leído
+.punto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.sin-leer {
+  .punto {
+    background: var(--konok-coral);
+  }
+
+  b {
+    font-weight: 700;
+  }
+}
+
+.pie {
+  text-align: center;
+  font-size: 0.85rem;
+  margin-top: 18px;
+
+  a {
+    color: inherit;
+  }
+}

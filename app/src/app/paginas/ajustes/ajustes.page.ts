@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonBackButton,
@@ -8,18 +8,31 @@ import {
   IonItem,
   IonLabel,
   IonList,
+  IonListHeader,
   IonTitle,
   IonToggle,
   IonToolbar,
 } from '@ionic/angular';
 
+import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { AvisosService } from '../../core/avisos.service';
+import type { PreferenciasAvisos } from '../../core/modelos';
 import { TemaService } from '../../core/tema.service';
+
+// Los interruptores de "Avisos en la app"
+const TIPOS_DE_AVISO: { clave: keyof PreferenciasAvisos; texto: string }[] = [
+  { clave: 'propuestas', texto: 'Te proponen o cancelan una quedada' },
+  { clave: 'noPuede', texto: 'Alguien no puede ir a tu quedada' },
+  { clave: 'nuevaMiembro', texto: 'Alguien entra en tu grupo' },
+  { clave: 'caducidad', texto: 'Un grupo va a caducar' },
+  { clave: 'revisar', texto: 'Recordatorio de revisar tu horario' },
+];
 
 @Component({
   selector: 'app-ajustes',
   templateUrl: 'ajustes.page.html',
+  styleUrls: ['ajustes.page.scss'],
   imports: [
     IonHeader,
     IonToolbar,
@@ -30,6 +43,7 @@ import { TemaService } from '../../core/tema.service';
     IonList,
     IonItem,
     IonLabel,
+    IonListHeader,
     IonToggle,
     RouterLink,
   ],
@@ -39,6 +53,32 @@ export class AjustesPage {
   protected readonly tema = inject(TemaService);
 
   private readonly avisos = inject(AvisosService);
+  private readonly api = inject(ApiService);
+
+  readonly tiposDeAviso = TIPOS_DE_AVISO;
+  readonly preferencias = signal<PreferenciasAvisos | null>(null);
+
+  constructor() {
+    void this.cargarPreferencias();
+  }
+
+  private async cargarPreferencias() {
+    try {
+      this.preferencias.set(await this.api.preferenciasAvisos());
+    } catch (error) {
+      await this.avisos.error(error);
+    }
+  }
+
+  // Se guarda en cuanto se toca el interruptor
+  async cambiarAviso(clave: keyof PreferenciasAvisos, activado: boolean) {
+    try {
+      this.preferencias.set(await this.api.cambiarPreferenciasAvisos({ [clave]: activado }));
+    } catch (error) {
+      await this.avisos.error(error);
+      await this.cargarPreferencias(); // vuelve a como estaba
+    }
+  }
 
   salir() {
     void this.auth.salir();

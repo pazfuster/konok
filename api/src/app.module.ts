@@ -4,6 +4,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module';
+import { Aviso } from './avisos/aviso.entity';
+import { AvisosModule } from './avisos/avisos.module';
 import { JwtGuard } from './auth/jwt.guard';
 import { comprobarEntorno } from './config/comprobar-entorno';
 import { Grupo } from './grupos/grupo.entity';
@@ -48,6 +50,7 @@ import { UsuariasModule } from './usuarias/usuarias.module';
           Invitacion,
           Quedada,
           Respuesta,
+          Aviso,
         ],
         // Crea y actualiza las tablas a partir de las entidades.
         // En producción se desactiva: un cambio podría borrar datos reales.
@@ -61,6 +64,7 @@ import { UsuariasModule } from './usuarias/usuarias.module';
     GruposModule,
     HuecosModule,
     QuedadasModule,
+    AvisosModule,
     LimpiezaModule,
   ],
   controllers: [SaludController],

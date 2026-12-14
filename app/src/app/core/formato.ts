@@ -88,3 +88,14 @@ export function diaSemanaCorto(fecha: string) {
 export function numeroDeDia(fecha: string) {
   return Number(fecha.slice(8));
 }
+
+// Cuánto hace de un instante: 'ahora', 'hace 5 min', 'hace 3 h', 'ayer', 'hace 4 días'
+export function haceCuanto(iso: string, ahora = new Date()) {
+  const minutos = Math.floor((ahora.getTime() - new Date(iso).getTime()) / 60000);
+  if (minutos < 1) return 'ahora';
+  if (minutos < 60) return `hace ${minutos} min`;
+  const horas = Math.floor(minutos / 60);
+  if (horas < 24) return `hace ${horas} h`;
+  const dias = Math.floor(horas / 24);
+  return dias === 1 ? 'ayer' : `hace ${dias} días`;
+}
