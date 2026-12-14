@@ -92,6 +92,13 @@ describe('Huecos (e2e)', () => {
     ]);
   });
 
+  it('en un grupo de 2 no dice dónde falta una (se sabría quién)', async () => {
+    const res: Res = await como(app, ana)
+      .get(`/grupos/${grupoId}/huecos`)
+      .expect(200);
+    expect(res.body.semanas[1].dias[0].faltaUna).toEqual([]);
+  });
+
   it('la respuesta no contiene nada del horario de Ana', async () => {
     const res: Res = await como(app, bea)
       .get(`/grupos/${grupoId}/huecos`)

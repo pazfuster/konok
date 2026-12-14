@@ -139,6 +139,14 @@ export class ApiService {
     return this.pedir(this.http.put<Quedada>(`${API}/quedadas/${quedadaId}/respuesta`, { valor }));
   }
 
+  quedada(quedadaId: string) {
+    return this.pedir(this.http.get<Quedada>(`${API}/quedadas/${quedadaId}`));
+  }
+
+  cambiarLugar(quedadaId: string, lugar: string) {
+    return this.pedir(this.http.patch<Quedada>(`${API}/quedadas/${quedadaId}`, { lugar }));
+  }
+
   cancelarQuedada(quedadaId: string) {
     return this.pedir(this.http.delete<void>(`${API}/quedadas/${quedadaId}`));
   }

@@ -104,7 +104,12 @@ describe('Quedadas (e2e)', () => {
         miRespuesta: 'voy',
         van: ['Ana'],
         noPueden: [],
+        personas: [
+          { nombre: 'Ana', soyYo: true, respuesta: 'voy' },
+          { nombre: 'Bea', soyYo: false, respuesta: null }, // aún no contesta
+        ],
         sale: false, // con una sola persona todavía no sale
+        empezada: false,
       });
     });
 
@@ -204,6 +209,40 @@ describe('Quedadas (e2e)', () => {
       como(app, bea).delete(`/quedadas/${quedadaId}`).expect(403));
   });
 
+  describe('detalle y lugar', () => {
+    it('una miembro ve el detalle con todas las personas del grupo', async () => {
+      const res: Res = await como(app, bea)
+        .get(`/quedadas/${quedadaId}`)
+        .expect(200);
+      expect(
+        res.body.personas.map((p: { nombre: string }) => p.nombre),
+      ).toEqual(['Ana', 'Bea']);
+    });
+
+    it('quien no es del grupo no la ve (404)', () =>
+      como(app, carla).get(`/quedadas/${quedadaId}`).expect(404));
+
+    it('solo quien la propuso cambia el lugar', async () => {
+      await como(app, bea)
+        .patch(`/quedadas/${quedadaId}`)
+        .send({ lugar: 'Otro sitio' })
+        .expect(403);
+      const res: Res = await como(app, ana)
+        .patch(`/quedadas/${quedadaId}`)
+        .send({ lugar: ' Parque ' })
+        .expect(200);
+      expect(res.body.lugar).toBe('Parque');
+    });
+
+    it('un lugar vacío lo quita', async () => {
+      const res: Res = await como(app, ana)
+        .patch(`/quedadas/${quedadaId}`)
+        .send({ lugar: '' })
+        .expect(200);
+      expect(res.body.lugar).toBeNull();
+    });
+  });
+
   describe('pestaña Quedadas', () => {
     it('separa pendientes, próximas y pasadas', async () => {
       const nueva: Res = await proponer(bea, amigas, {
@@ -232,6 +271,8 @@ describe('Quedadas (e2e)', () => {
       expect(ids(res.body.proximas)).toEqual([quedadaId]);
       expect(ids(res.body.pasadas)).toEqual([pasada.id]);
       expect(ids(res.body.pasadas)).not.toContain(antigua.id);
+      // la lista trae a todas las personas del grupo, no solo a Ana
+      expect(res.body.proximas[0].personas).toHaveLength(2);
     });
 
     it('Carla no ve ninguna quedada de Amigas', async () => {

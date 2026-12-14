@@ -1,59 +1,180 @@
-.miembros {
-  display: flex;
-  flex-wrap: wrap;
-
-  ion-chip {
-    --color: #1b1a3a;
-  }
-}
-
-.pequeno {
+.subtitulo {
+  margin: 0 0 12px;
   font-size: 0.85rem;
 }
 
-h2 {
-  margin-top: 28px;
+.etiqueta-filtro {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 14px 0 8px;
 }
 
+// Botones de duración: el elegido en tinta
 .filtro {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 8px 0;
+  gap: 8px;
+
+  button {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 22px;
+    border: 1px solid var(--konok-linea);
+    background: var(--konok-tarjeta);
+    color: var(--ion-text-color);
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.9rem;
+
+    &[aria-pressed='true'] {
+      background: var(--ion-color-primary);
+      color: var(--ion-color-primary-contrast);
+      border-color: var(--ion-color-primary);
+    }
+  }
 }
 
-// Un día con sus huecos
-.dia {
+.resumen {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #0e5246;
+  margin: 12px 0;
+}
+
+:host-context(.ion-palette-dark) .resumen {
+  color: #9adccb;
+}
+
+// La cuadrícula: columna de horas + 7 días; cabecera + 32 medias horas
+.cuadricula {
+  display: grid;
+  grid-template-columns: 34px repeat(7, 1fr);
+  grid-template-rows: auto repeat(32, 13px);
+  column-gap: 3px;
+  padding: 10px 8px 10px 4px;
+}
+
+.cabecera {
+  grid-row: 1;
+  text-align: center;
+  line-height: 1.1;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--konok-suave);
+  padding-bottom: 6px;
+
+  b {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--ion-text-color);
+  }
+}
+
+// El fondo de cada día: rayado = alguien está ocupada
+.columna {
+  grid-row: 2 / 34;
+  border-radius: 8px;
+  background: repeating-linear-gradient(135deg, var(--konok-raya-1) 0 4px, var(--konok-raya-2) 4px 6px);
+}
+
+.hora {
+  grid-column: 1;
+  font-size: 0.62rem;
+  color: var(--konok-suave);
+  text-align: right;
+  padding-right: 4px;
+  transform: translateY(-6px);
+}
+
+.bloque {
+  z-index: 1;
+  margin: 1px 2px;
+  border: 0;
+  border-radius: 6px;
+  padding: 0 1px;
+  font:
+    700 0.6rem/1.1 'DM Sans',
+    sans-serif;
   display: flex;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(var(--ion-text-color-rgb), 0.08);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
 
-  .nombre-dia {
-    width: 84px;
-    flex-shrink: 0;
-    font-weight: 500;
+  &.hueco {
+    background: #bfe8dc;
+    color: #0e5246;
+    cursor: pointer;
   }
 
-  .huecos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+  &.corto {
+    background: #bfe8dc;
+    opacity: 0.35;
+  }
+
+  &.falta-una {
+    background: var(--konok-tarjeta);
+    color: var(--konok-suave);
+    border: 1.5px dashed var(--konok-suave);
+  }
+
+  &.quedada {
+    z-index: 2;
+    background: #ffe1d8;
+    color: #9a2e12;
+    border: 1.5px solid var(--konok-coral);
+    cursor: pointer;
   }
 }
 
-// Cada hueco es un botón menta
-.hueco {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 999px;
-  background: var(--konok-menta);
+.leyenda {
+  .muestra-hueco {
+    background: #bfe8dc;
+  }
+
+  .muestra-falta {
+    border: 1.5px dashed var(--konok-suave);
+  }
+
+  .muestra-ocupada {
+    background: repeating-linear-gradient(135deg, var(--konok-raya-1) 0 4px, var(--konok-raya-2) 4px 6px);
+  }
+
+  .muestra-quedada {
+    background: #ffe1d8;
+    border: 1.5px solid var(--konok-coral);
+  }
+}
+
+// Hoja de información
+.miembro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--konok-linea);
+
+  &:first-child {
+    border-top: 0;
+  }
+
+  .nombre {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
   color: #1b1a3a;
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
+  flex: none;
 }
 
 .salir {
-  margin-top: 32px;
+  margin-top: 24px;
 }

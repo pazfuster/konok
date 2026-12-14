@@ -9,6 +9,7 @@ import {
   calcularHuecos,
   clavesDeFranjas,
   lunesDeLaSemana,
+  Persona,
   SEMANAS,
   sumarDias,
 } from './calcular-huecos';
@@ -34,13 +35,15 @@ export class HuecosService {
       this.franjasBloqueadas(ids, lunes, sumarDias(lunes, SEMANAS * 7 - 1)),
     ]);
 
-    const semanas = calcularHuecos({
-      ahora,
-      ocupadas,
-      bloqueadas,
-      duracionMinima,
-    });
-    // La respuesta solo lleva los huecos comunes: nada de nadie en concreto
+    // Las franjas de cada persona, solo para contar quién está libre.
+    // Las personas no llevan nombre: son anónimas dentro del cálculo.
+    const personas: Persona[] = ids.map((id) => ({
+      ocupadas: ocupadas.get(id) ?? new Set(),
+      bloqueadas: bloqueadas.get(id) ?? new Set(),
+    }));
+
+    const semanas = calcularHuecos({ ahora, personas, duracionMinima });
+    // La respuesta solo lleva los huecos: nada de nadie en concreto
     return { duracionMinima, semanas };
   }
 
@@ -59,24 +62,22 @@ export class HuecosService {
     return miembros.map((m) => m.usuariaId);
   }
 
-  // Franjas de la semana tipo ocupadas por ALGUIEN del grupo.
-  // DISTINCT junta las repetidas: ni siquiera el servidor sabe aquí
-  // de quién es cada una. Las actividades no se leen nunca.
+  // Franjas de la semana tipo ocupadas, agrupadas por persona.
+  // Las actividades (qué hace cada una) no se leen nunca.
   private async franjasOcupadas(ids: string[]) {
-    const filas = await this.franjas
-      .createQueryBuilder('franja')
-      .select([
-        'franja.diaSemana AS "diaSemana"',
-        'franja.minutoInicio AS "minutoInicio"',
-      ])
-      .distinct(true)
-      .where({ usuariaId: In(ids) })
-      .getRawMany<{ diaSemana: number; minutoInicio: number }>();
-    return new Set(filas.map((f) => `${f.diaSemana}-${f.minutoInicio}`));
+    const filas = await this.franjas.find({
+      select: { usuariaId: true, diaSemana: true, minutoInicio: true },
+      where: { usuariaId: In(ids) },
+    });
+    const porPersona = new Map<string, Set<string>>();
+    for (const f of filas) {
+      agregar(porPersona, f.usuariaId, [`${f.diaSemana}-${f.minutoInicio}`]);
+    }
+    return porPersona;
   }
 
-  // Franjas de fechas concretas en las que ALGUIEN del grupo ha dicho "Voy"
-  // a una quedada de CUALQUIERA de sus grupos activos.
+  // Franjas de fechas concretas en las que cada persona del grupo ha dicho
+  // "Voy" a una quedada de CUALQUIERA de sus grupos activos.
   private async franjasBloqueadas(ids: string[], desde: string, hasta: string) {
     const filas = await this.respuestas
       .createQueryBuilder('respuesta')
@@ -87,8 +88,8 @@ export class HuecosService {
         `to_char(quedada.fecha, 'YYYY-MM-DD') AS fecha`,
         'quedada.minutoInicio AS "minutoInicio"',
         'quedada.duracionMinutos AS "duracionMinutos"',
+        'respuesta.usuariaId AS "usuariaId"',
       ])
-      .distinct(true)
       .where('respuesta.valor = :voy', { voy: ValorRespuesta.VOY })
       .andWhere('respuesta.usuariaId IN (:...ids)', { ids })
       .andWhere('grupo.caducaEn > now()')
@@ -97,12 +98,24 @@ export class HuecosService {
         fecha: string;
         minutoInicio: number;
         duracionMinutos: number;
+        usuariaId: string;
       }>();
 
-    return new Set(
-      filas.flatMap((q) =>
+    const porPersona = new Map<string, Set<string>>();
+    for (const q of filas) {
+      agregar(
+        porPersona,
+        q.usuariaId,
         clavesDeFranjas(q.fecha, q.minutoInicio, q.duracionMinutos),
-      ),
-    );
+      );
+    }
+    return porPersona;
   }
+}
+
+// Agrega claves al conjunto de una persona (y lo crea si no existe)
+function agregar(mapa: Map<string, Set<string>>, id: string, claves: string[]) {
+  const conjunto = mapa.get(id) ?? new Set<string>();
+  claves.forEach((c) => conjunto.add(c));
+  mapa.set(id, conjunto);
 }

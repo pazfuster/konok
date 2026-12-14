@@ -10,16 +10,30 @@ import {
 // Lunes 14 de diciembre de 2026 a las 0:00: todavía no ha pasado ninguna franja
 const LUNES = '2026-12-14';
 
-// Prepara los datos con valores por defecto, cambiando solo lo que indique cada test
-function datos(cambios: Partial<DatosCalculo> = {}): DatosCalculo {
+// Prepara los datos con valores por defecto, cambiando solo lo que indique
+// cada test. Con "ocupadas" y "bloqueadas" se crea un grupo de una persona.
+type Cambios = Partial<DatosCalculo> & {
+  ocupadas?: Set<string>;
+  bloqueadas?: Set<string>;
+};
+function datos({
+  ocupadas = new Set(),
+  bloqueadas = new Set(),
+  ...cambios
+}: Cambios = {}): DatosCalculo {
   return {
     ahora: { fecha: LUNES, minuto: 0 },
-    ocupadas: new Set(),
-    bloqueadas: new Set(),
+    personas: [{ ocupadas, bloqueadas }],
     duracionMinima: 30,
     ...cambios,
   };
 }
+
+// Una persona con esas franjas de su semana tipo ocupadas
+const persona = (...ocupadas: string[]) => ({
+  ocupadas: new Set(ocupadas),
+  bloqueadas: new Set<string>(),
+});
 
 // Los huecos de una fecha concreta
 function huecosDe(fecha: string, d: DatosCalculo) {
@@ -30,6 +44,40 @@ function huecosDe(fecha: string, d: DatosCalculo) {
 const DIA_ENTERO = [{ inicio: 480, fin: 1440 }];
 
 describe('calcularHuecos', () => {
+  describe('falta una persona', () => {
+    // El lunes, Ana tiene clase de 10:00 a 11:00 y Bea de 10:30 a 11:30
+    const ana = persona('1-600', '1-630');
+    const bea = persona('1-630', '1-660');
+    const dia = (personas: ReturnType<typeof persona>[]) =>
+      calcularHuecos(datos({ personas })).flatMap((s) => s.dias)[0];
+
+    it('en un grupo de 3 marca dónde falta solo una persona', () => {
+      const lunes = dia([ana, bea, persona()]);
+      expect(lunes.huecos).toEqual([
+        { inicio: 480, fin: 600 },
+        { inicio: 690, fin: 1440 },
+      ]);
+      // 10:00 falta Ana, 10:30 faltan las dos, 11:00 falta Bea
+      expect(lunes.faltaUna).toEqual([
+        { inicio: 600, fin: 630 },
+        { inicio: 660, fin: 690 },
+      ]);
+    });
+
+    it('en un grupo de 2 no se marca (se sabría quién es)', () => {
+      expect(dia([ana, persona()]).faltaUna).toEqual([]);
+    });
+
+    it('cuenta también las quedadas a las que va cada persona', () => {
+      const conQuedada = {
+        ocupadas: new Set<string>(),
+        bloqueadas: new Set([`${LUNES}-1200`]),
+      };
+      const lunes = dia([conQuedada, persona(), persona()]);
+      expect(lunes.faltaUna).toEqual([{ inicio: 1200, fin: 1230 }]);
+    });
+  });
+
   describe('las semanas', () => {
     it('devuelve 4 semanas de lunes a domingo', () => {
       const semanas = calcularHuecos(datos());

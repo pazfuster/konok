@@ -21,17 +21,27 @@ export interface Hueco {
 export interface DiaConHuecos {
   fecha: string;
   diaSemana: number; // 1 = lunes ... 7 = domingo
-  huecos: Hueco[];
+  huecos: Hueco[]; // libres todas las personas
+  faltaUna: Hueco[]; // libres todas menos una (solo en grupos de 3 o más)
+}
+
+// Lo que hace falta saber de cada persona del grupo. El servidor lo usa
+// para contar, pero nunca lo devuelve: la respuesta solo lleva huecos.
+export interface Persona {
+  // Franjas de su semana tipo que tiene ocupadas: '1-480' = lunes 8:00
+  ocupadas: Set<string>;
+  // Franjas de fechas concretas en las que va a una quedada: '2026-12-14-480'
+  bloqueadas: Set<string>;
 }
 
 export interface DatosCalculo {
   ahora: Momento;
-  // Franjas de la semana tipo ocupadas por ALGUNA persona del grupo: '1-480'
-  ocupadas: Set<string>;
-  // Franjas de fechas concretas bloqueadas por una quedada: '2026-12-14-480'
-  bloqueadas: Set<string>;
+  personas: Persona[];
   duracionMinima: number;
 }
+
+// A partir de 3 personas se enseña dónde falta solo una
+export const MINIMO_PARA_FALTA_UNA = 3;
 
 export function calcularHuecos(datos: DatosCalculo) {
   const lunes = lunesDeLaSemana(datos.ahora.fecha);
@@ -44,7 +54,7 @@ export function calcularHuecos(datos: DatosCalculo) {
       dias.push({
         fecha,
         diaSemana: d + 1,
-        huecos: huecosDelDia(fecha, d + 1, datos),
+        ...huecosDelDia(fecha, d + 1, datos),
       });
     }
     semanas.push({ inicio: dias[0].fecha, dias });
@@ -52,30 +62,44 @@ export function calcularHuecos(datos: DatosCalculo) {
   return semanas;
 }
 
-// Recorre las 32 medias horas del día y junta las libres que van seguidas
+// Recorre las 32 medias horas del día, cuenta cuántas personas están
+// libres en cada una y junta las que van seguidas
 function huecosDelDia(fecha: string, diaSemana: number, datos: DatosCalculo) {
-  const huecos: Hueco[] = [];
-  let inicio: number | null = null; // dónde empieza el hueco que estamos midiendo
+  const total = datos.personas.length;
+  const tramos = { todas: [] as Hueco[], faltaUna: [] as Hueco[] };
+  let actual: { tipo: 'todas' | 'faltaUna'; inicio: number } | null = null;
 
-  // Llegamos hasta ULTIMO_MINUTO para cerrar el último hueco del día
+  // Llegamos hasta ULTIMO_MINUTO para cerrar el último tramo del día
   for (let m = PRIMER_MINUTO; m <= ULTIMO_MINUTO; m += MINUTOS_FRANJA) {
-    const libre =
-      m < ULTIMO_MINUTO &&
-      !yaHaPasado(fecha, m, datos.ahora) &&
-      !datos.ocupadas.has(`${diaSemana}-${m}`) &&
-      !datos.bloqueadas.has(`${fecha}-${m}`);
+    let tipo: 'todas' | 'faltaUna' | null = null;
+    if (m < ULTIMO_MINUTO && !yaHaPasado(fecha, m, datos.ahora)) {
+      const libres = datos.personas.filter(
+        (p) =>
+          !p.ocupadas.has(`${diaSemana}-${m}`) &&
+          !p.bloqueadas.has(`${fecha}-${m}`),
+      ).length;
+      if (libres === total) tipo = 'todas';
+      else if (libres === total - 1 && total >= MINIMO_PARA_FALTA_UNA)
+        tipo = 'faltaUna';
+    }
 
-    if (libre && inicio === null) {
-      inicio = m; // empieza un hueco
-    } else if (!libre && inicio !== null) {
-      // termina un hueco: lo guardamos si es lo bastante largo
-      if (m - inicio >= datos.duracionMinima) {
-        huecos.push({ inicio, fin: m });
-      }
-      inicio = null;
+    if (actual && actual.tipo !== tipo) {
+      // termina un tramo: lo guardamos
+      tramos[actual.tipo].push({ inicio: actual.inicio, fin: m });
+      actual = null;
+    }
+    if (tipo && !actual) {
+      actual = { tipo, inicio: m }; // empieza un tramo
     }
   }
-  return huecos;
+
+  return {
+    // Los huecos tienen que durar al menos lo que pide el filtro
+    huecos: tramos.todas.filter(
+      (h) => h.fin - h.inicio >= datos.duracionMinima,
+    ),
+    faltaUna: tramos.faltaUna,
+  };
 }
 
 // Una franja ha pasado si empieza antes de este momento

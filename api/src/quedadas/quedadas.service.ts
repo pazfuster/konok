@@ -8,12 +8,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import {
   DataSource,
   FindOptionsWhere,
+  In,
   MoreThan,
   MoreThanOrEqual,
   Not,
   Repository,
 } from 'typeorm';
 import { Grupo } from '../grupos/grupo.entity';
+import { Miembro } from '../grupos/miembro.entity';
 import { cabeEnUnHueco, sumarDias } from '../huecos/calcular-huecos';
 import { HuecosService } from '../huecos/huecos.service';
 import { ahoraEnMadrid } from '../huecos/zona-horaria';
@@ -118,6 +120,26 @@ export class QuedadasService {
     await this.quedadas.delete(quedada.id); // CASCADE borra las respuestas
   }
 
+  // Una quedada, para su pantalla de detalle
+  async detalle(quedada: Quedada, yoId: string) {
+    const [vista] = await this.cargar({ id: quedada.id }, yoId);
+    return vista;
+  }
+
+  // Solo quien la propuso puede cambiar el lugar, y antes de que empiece
+  async cambiarLugar(quedada: Quedada, yoId: string, lugar: string) {
+    if (quedada.proponenteId !== yoId) {
+      throw new ForbiddenException(
+        'Solo quien la propuso puede cambiar el lugar',
+      );
+    }
+    if (this.haEmpezado(quedada)) {
+      throw new BadRequestException('Esta quedada ya ha empezado');
+    }
+    await this.quedadas.update(quedada.id, { lugar: lugar || null });
+    return this.detalle(quedada, yoId);
+  }
+
   // ---------- Listas ----------
 
   // Las quedadas que aún no han terminado de un grupo
@@ -132,13 +154,16 @@ export class QuedadasService {
   // La pestaña Quedadas: de todos mis grupos activos
   async misQuedadas(yoId: string) {
     const desde = sumarDias(ahoraEnMadrid().fecha, -DIAS_PASADAS);
+    // Primero mis grupos activos. (Si filtrásemos por "miembros" en la misma
+    // consulta, TypeORM cargaría solo mi fila y no al resto del grupo.)
+    const misGrupos = await this.dataSource.getRepository(Miembro).find({
+      select: { grupoId: true },
+      where: { usuariaId: yoId, grupo: { caducaEn: MoreThan(new Date()) } },
+    });
     const todas = await this.cargar(
       {
         fecha: MoreThanOrEqual(desde),
-        grupo: {
-          caducaEn: MoreThan(new Date()),
-          miembros: { usuariaId: yoId },
-        },
+        grupoId: In(misGrupos.map((m) => m.grupoId)),
       },
       yoId,
     );
@@ -165,7 +190,7 @@ export class QuedadasService {
     const quedadas = await this.quedadas.find({
       where,
       relations: {
-        grupo: true,
+        grupo: { miembros: { usuaria: true } },
         proponente: true,
         respuestas: { usuaria: true },
       },
@@ -195,7 +220,18 @@ export class QuedadasService {
         q.respuestas.find((r) => r.usuariaId === yoId)?.valor ?? null,
       van,
       noPueden: nombres(ValorRespuesta.NO_PUEDO),
+      // Cada miembro del grupo con su respuesta (o null si no ha contestado)
+      personas: q.grupo.miembros
+        .map((m) => ({
+          nombre: m.usuaria.nombre,
+          soyYo: m.usuariaId === yoId,
+          respuesta:
+            q.respuestas.find((r) => r.usuariaId === m.usuariaId)?.valor ??
+            null,
+        }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre)),
       sale: van.length >= 2, // "sale" si van al menos 2 personas
+      empezada: this.haEmpezado(q), // ya no se puede responder ni cambiar
     };
   }
 

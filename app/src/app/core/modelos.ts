@@ -83,7 +83,8 @@ export interface Hueco {
 export interface DiaConHuecos {
   fecha: string; // 'AAAA-MM-DD'
   diaSemana: number;
-  huecos: Hueco[];
+  huecos: Hueco[]; // libres todas
+  faltaUna: Hueco[]; // libres todas menos una (grupos de 3 o más)
 }
 
 export interface Huecos {
@@ -107,7 +108,9 @@ export interface Quedada {
   miRespuesta: ValorRespuesta | null;
   van: string[];
   noPueden: string[];
+  personas: { nombre: string; soyYo: boolean; respuesta: ValorRespuesta | null }[];
   sale: boolean;
+  empezada: boolean;
 }
 
 export interface NuevaQuedada {

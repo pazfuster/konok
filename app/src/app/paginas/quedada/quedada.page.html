@@ -1,0 +1,93 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/quedadas" text="" />
+    </ion-buttons>
+    <ion-title>Quedada</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Copiar los detalles para compartir" (click)="copiar()">
+        <ion-icon slot="icon-only" name="copy-outline" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (quedada(); as q) {
+  <div class="tarjeta cabecera">
+    <span class="suave">
+      <span class="punto" [style.background]="q.grupo.color"></span>
+      {{ q.grupo.nombre }} · propuesta por {{ q.soyProponente ? 'ti' : q.propuestaPor }}
+    </span>
+    <h1>{{ fecha() }}</h1>
+    <span class="horas">{{ horas() }}</span>
+
+    @if (q.soyProponente && !q.empezada) {
+    <ion-input
+      class="lugar"
+      label="Lugar (opcional)"
+      labelPlacement="stacked"
+      placeholder="Ej.: Café Lisboa"
+      maxlength="80"
+      [value]="q.lugar ?? ''"
+      (ionBlur)="guardarLugar($any($event.target).value)"
+      (keyup.enter)="guardarLugar($any($event.target).value)"
+    />
+    } @else if (q.lugar) {
+    <span class="suave">📍 {{ q.lugar }}</span>
+    }
+  </div>
+
+  @if (!q.empezada) { @if (!q.soyProponente) {
+  <p class="pregunta">¿Vas?</p>
+  <div class="votar">
+    <button
+      type="button"
+      class="voy"
+      [attr.aria-pressed]="q.miRespuesta === 'voy'"
+      [disabled]="ocupada()"
+      (click)="responder('voy')"
+    >
+      Voy
+    </button>
+    <button
+      type="button"
+      class="no-puedo"
+      [attr.aria-pressed]="q.miRespuesta === 'no_puedo'"
+      [disabled]="ocupada()"
+      (click)="responder('no_puedo')"
+    >
+      No puedo
+    </button>
+  </div>
+  }
+  <p class="nota" [class.bloqueada]="q.miRespuesta === 'voy'">{{ nota() }}</p>
+  } @else {
+  <p class="nota">Esta quedada ya ha empezado: no se pueden cambiar las respuestas.</p>
+  }
+
+  <p class="pregunta">Respuestas <span class="suave">· {{ estado() }}</span></p>
+  <div class="tarjeta">
+    @for (p of q.personas; track $index) {
+    <div class="persona">
+      <span class="avatar" [style.background]="q.grupo.color">{{ p.nombre.charAt(0).toUpperCase() }}</span>
+      <b class="nombre">{{ p.nombre }}{{ p.soyYo ? ' (tú)' : '' }}</b>
+      @if (p.respuesta === 'voy') {
+      <span class="etiqueta va">Va</span>
+      } @else if (p.respuesta === 'no_puedo') {
+      <span class="etiqueta no">No puede</span>
+      } @else {
+      <span class="etiqueta pendiente">Pendiente</span>
+      }
+    </div>
+    }
+  </div>
+
+  @if (q.soyProponente && !q.empezada) {
+  <ion-button expand="block" fill="outline" shape="round" color="medium" class="cancelar" (click)="cancelar()">
+    Cancelar quedada
+  </ion-button>
+  } } @else {
+  <div class="vacio"><ion-spinner /></div>
+  }
+</ion-content>

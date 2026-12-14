@@ -1,0 +1,16 @@
+@let q = quedada();
+<a class="fila" [routerLink]="['/quedadas', q.id]">
+  <span class="dia">
+    <span class="abreviatura">{{ dia() }}</span>
+    <b>{{ numero() }}</b>
+  </span>
+  <span class="centro">
+    <b>{{ mostrarGrupo() ? q.grupo.nombre : horas() }}</b>
+    <span class="suave">
+      {{ mostrarGrupo() ? horas() + ' · ' : '' }}{{ pasada() ? 'fuisteis' : '' }} {{ van() }}
+      {{ pasada() ? '' : van() === 1 ? 'va' : 'van' }}{{ q.lugar ? ' · ' + q.lugar : '' }}
+    </span>
+  </span>
+  <span class="punto" [style.background]="q.grupo.color" aria-hidden="true"></span>
+  <span class="etiqueta" [class]="etiqueta().clase">{{ etiqueta().texto }}</span>
+</a>

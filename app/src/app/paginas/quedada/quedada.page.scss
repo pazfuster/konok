@@ -1,0 +1,122 @@
+.cabecera {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  h1 {
+    font-size: 1.5rem;
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .horas {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+}
+
+.punto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.lugar {
+  margin-top: 6px;
+}
+
+.pregunta {
+  font-weight: 700;
+  margin: 18px 0 8px;
+}
+
+// Los dos botones grandes
+.votar {
+  display: flex;
+  gap: 10px;
+
+  button {
+    flex: 1;
+    height: 56px;
+    border-radius: 16px;
+    border: 2px solid var(--konok-linea);
+    background: var(--konok-tarjeta);
+    color: var(--ion-text-color);
+    font: inherit;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .voy[aria-pressed='true'] {
+    background: var(--konok-coral);
+    border-color: var(--konok-coral);
+    color: #1b1a3a;
+  }
+
+  .no-puedo[aria-pressed='true'] {
+    background: var(--ion-color-primary);
+    border-color: var(--ion-color-primary);
+    color: var(--ion-color-primary-contrast);
+  }
+}
+
+.nota.bloqueada {
+  background: #ffe1d8;
+  color: #9a2e12;
+}
+
+.persona {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--konok-linea);
+
+  &:first-child {
+    border-top: 0;
+  }
+
+  .nombre {
+    flex: 1;
+  }
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #1b1a3a;
+  flex: none;
+}
+
+.etiqueta {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  &.va {
+    background: #ddf2d6;
+    color: #1e5a1a;
+  }
+
+  &.no {
+    background: var(--konok-superficie);
+    color: var(--konok-suave);
+  }
+
+  &.pendiente {
+    border: 1px dashed var(--konok-suave);
+    color: var(--konok-suave);
+  }
+}
+
+.cancelar {
+  margin-top: 20px;
+}

@@ -2,17 +2,6 @@
   <ion-toolbar>
     <ion-title>Quedadas</ion-title>
   </ion-toolbar>
-  <ion-toolbar>
-    <ion-segment [value]="seccion()" (ionChange)="seccion.set($any($event.detail.value))">
-      <ion-segment-button value="pendientes">
-        <ion-label
-          >Pendientes{{ datos()?.pendientes?.length ? ' (' + datos()!.pendientes.length + ')' : '' }}</ion-label
-        >
-      </ion-segment-button>
-      <ion-segment-button value="proximas"><ion-label>Próximas</ion-label></ion-segment-button>
-      <ion-segment-button value="pasadas"><ion-label>Pasadas</ion-label></ion-segment-button>
-    </ion-segment>
-  </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
@@ -20,15 +9,49 @@
     <ion-refresher-content />
   </ion-refresher>
 
-  @if (datos()) { @for (q of lista(); track q.id) {
-  <app-tarjeta-quedada
-    [quedada]="q"
-    [editable]="seccion() !== 'pasadas'"
-    (responder)="responder(q, $event)"
-    (cancelar)="cancelar(q)"
-  />
+  @if (datos(); as d) {
+  <!-- Pendientes: se puede contestar sin entrar -->
+  <h2 class="seccion primera">Pendientes de responder</h2>
+  @for (q of d.pendientes; track q.id) {
+  <div class="tarjeta pendiente" [style.border-color]="q.grupo.color">
+    <a class="enlace" [routerLink]="['/quedadas', q.id]">
+      <span class="suave">{{ q.grupo.nombre }} · propuesta por {{ q.propuestaPor }}</span>
+      <b>{{ cuando(q) }}</b>
+      @if (q.lugar) {
+      <span class="suave">📍 {{ q.lugar }}</span>
+      }
+    </a>
+    <div class="votar">
+      <button type="button" [style.background]="q.grupo.color" (click)="responder(q, 'voy')">Voy</button>
+      <button type="button" (click)="responder(q, 'no_puedo')">No puedo</button>
+    </div>
+  </div>
   } @empty {
-  <p class="vacio">{{ vacios[seccion()] }}</p>
+  <p class="suave">Nada pendiente. ¡Al día!</p>
+  }
+
+  <h2 class="seccion">Próximas</h2>
+  @if (d.proximas.length > 0) {
+  <div class="tarjeta">
+    @for (q of d.proximas; track q.id) {
+    <app-fila-quedada [quedada]="q" />
+    }
+  </div>
+  } @else {
+  <p class="suave">No hay quedadas próximas. Abre un grupo y toca un hueco para proponer una.</p>
+  }
+
+  <!-- Pasadas: plegadas al principio -->
+  @if (d.pasadas.length > 0) {
+  <div class="tarjeta pasadas">
+    <button type="button" class="plegar" [attr.aria-expanded]="verPasadas()" (click)="verPasadas.set(!verPasadas())">
+      <b>Pasadas · últimos 3 meses</b>
+      <span class="suave">{{ verPasadas() ? 'Ocultar' : d.pasadas.length + ' ›' }}</span>
+    </button>
+    @if (verPasadas()) { @for (q of d.pasadas; track q.id) {
+    <app-fila-quedada [quedada]="q" [pasada]="true" />
+    } }
+  </div>
   } } @else {
   <div class="vacio"><ion-spinner /></div>
   }

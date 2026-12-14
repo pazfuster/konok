@@ -1,0 +1,65 @@
+h2.primera {
+  margin-top: 4px;
+}
+
+// Tarjeta de una quedada pendiente, con el borde del color del grupo
+.pendiente {
+  padding: 14px;
+  margin-bottom: 10px;
+  border: 2px dashed;
+
+  .enlace {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--ion-text-color);
+    text-decoration: none;
+    padding-bottom: 10px;
+
+    b {
+      font-size: 1.05rem;
+    }
+
+    .suave {
+      font-size: 0.85rem;
+    }
+  }
+}
+
+.votar {
+  display: flex;
+  gap: 10px;
+
+  button {
+    flex: 1;
+    height: 44px;
+    border-radius: 14px;
+    border: 2px solid var(--konok-linea);
+    background: var(--konok-tarjeta);
+    color: var(--ion-text-color);
+    font: inherit;
+    font-weight: 700;
+  }
+
+  // "Voy" lleva el color del grupo: el texto siempre en tinta
+  button:first-child {
+    border-color: transparent;
+    color: #1b1a3a;
+  }
+}
+
+.pasadas {
+  margin-top: 18px;
+}
+
+.plegar {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  background: none;
+  border: 0;
+  color: var(--ion-text-color);
+  font: inherit;
+}

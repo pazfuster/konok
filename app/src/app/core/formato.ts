@@ -78,3 +78,13 @@ export function lunesDe(fecha: string) {
 export function diasEntre(desde: string, hasta: string) {
   return Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / 86_400_000);
 }
+
+// '2026-12-15' -> 'MAR' (para la etiqueta del día en las listas)
+export function diaSemanaCorto(fecha: string) {
+  return formatear(fecha, { weekday: 'short' }).replace('.', '').toUpperCase();
+}
+
+// '2026-12-15' -> 15
+export function numeroDeDia(fecha: string) {
+  return Number(fecha.slice(8));
+}

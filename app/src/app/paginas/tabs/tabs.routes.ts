@@ -30,6 +30,10 @@ export const routes: Routes = [
         path: 'quedadas',
         loadComponent: () => import('../quedadas/quedadas.page').then((m) => m.QuedadasPage),
       },
+      {
+        path: 'quedadas/:id',
+        loadComponent: () => import('../quedada/quedada.page').then((m) => m.QuedadaPage),
+      },
       { path: '', redirectTo: 'inicio', pathMatch: 'full' },
     ],
   },

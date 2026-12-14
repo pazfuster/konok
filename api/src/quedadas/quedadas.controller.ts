@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   HttpCode,
+  Patch,
   Post,
   Put,
   UseGuards,
@@ -13,6 +14,7 @@ import { GrupoActual } from '../grupos/grupo-actual.decorator';
 import { Grupo } from '../grupos/grupo.entity';
 import { MiembroGuard } from '../grupos/guards/miembro.guard';
 import { Usuaria } from '../usuarias/usuaria.entity';
+import { CambiarLugarDto } from './dto/cambiar-lugar.dto';
 import { CrearQuedadaDto } from './dto/crear-quedada.dto';
 import { ResponderDto } from './dto/responder.dto';
 import { QuedadaActual } from './quedada-actual.decorator';
@@ -52,6 +54,24 @@ export class QuedadasController {
   @Get()
   mias(@UsuariaActual() yo: Usuaria) {
     return this.quedadasService.misQuedadas(yo.id);
+  }
+
+  // GET /quedadas/:id -> el detalle de una quedada
+  @Get(':id')
+  @UseGuards(QuedadaGuard)
+  detalle(@UsuariaActual() yo: Usuaria, @QuedadaActual() quedada: Quedada) {
+    return this.quedadasService.detalle(quedada, yo.id);
+  }
+
+  // PATCH /quedadas/:id -> cambia el lugar (solo quien la propuso)
+  @Patch(':id')
+  @UseGuards(QuedadaGuard)
+  cambiarLugar(
+    @UsuariaActual() yo: Usuaria,
+    @QuedadaActual() quedada: Quedada,
+    @Body() datos: CambiarLugarDto,
+  ) {
+    return this.quedadasService.cambiarLugar(quedada, yo.id, datos.lugar);
   }
 
   // PUT /quedadas/:id/respuesta -> "Voy" o "No puedo"

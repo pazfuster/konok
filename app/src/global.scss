@@ -32,7 +32,70 @@ ion-title.marca {
 
 /* Texto secundario */
 .suave {
-  color: rgba(var(--ion-text-color-rgb), 0.6);
+  color: var(--konok-suave);
+}
+
+/* Tarjeta blanca con borde, como en el prototipo */
+.tarjeta {
+  background: var(--konok-tarjeta);
+  border: 1px solid var(--konok-linea);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* Nota informativa en menta */
+.nota {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--konok-menta);
+  color: #0e5246;
+  margin-top: 10px;
+}
+
+/* Subtítulo de sección */
+h2.seccion {
+  font-size: 0.95rem;
+  color: var(--konok-suave);
+  margin: 22px 0 8px;
+}
+
+/* Leyenda de colores bajo una cuadrícula */
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.75rem;
+  color: var(--konok-suave);
+  margin-top: 10px;
+
+  i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    vertical-align: -2px;
+    margin-right: 5px;
+  }
+}
+
+/* Navegación entre semanas: ‹ Esta semana › */
+.navegar-semana {
+  display: flex;
+  align-items: center;
+  background: var(--konok-tarjeta);
+  border: 1px solid var(--konok-linea);
+  border-radius: 18px;
+  padding: 4px;
+
+  div {
+    flex: 1;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
 }
 
 /* Mensaje cuando una lista está vacía */

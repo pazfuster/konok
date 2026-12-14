@@ -11,7 +11,7 @@ import {
   Min,
 } from 'class-validator';
 
-const quitarEspacios = ({ value }: { value: unknown }) =>
+export const quitarEspacios = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 
 export class CrearQuedadaDto {
