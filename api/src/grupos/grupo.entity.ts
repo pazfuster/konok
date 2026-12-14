@@ -2,6 +2,7 @@ import {
   Column,
   Entity,
   Index,
+  JoinColumn,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
@@ -31,7 +32,11 @@ export class Grupo {
 
   // La única que puede invitar
   @Index()
+  @Column('uuid')
+  creadoraId: string;
+
   @ManyToOne(() => Usuaria, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'creadoraId' })
   creadora: Usuaria;
 
   // El otro lado de la relación (1:N). No crea columna: permite

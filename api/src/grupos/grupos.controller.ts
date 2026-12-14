@@ -1,0 +1,84 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { UsuariaActual } from '../auth/usuaria-actual.decorator';
+import { Usuaria } from '../usuarias/usuaria.entity';
+import { CrearGrupoDto } from './dto/crear-grupo.dto';
+import { GrupoActual } from './grupo-actual.decorator';
+import { Grupo } from './grupo.entity';
+import { GruposService } from './grupos.service';
+import { CreadoraGuard } from './guards/creadora.guard';
+import { MiembroGuard } from './guards/miembro.guard';
+
+@Controller('grupos')
+export class GruposController {
+  constructor(private readonly gruposService: GruposService) {}
+
+  // GET /grupos -> mis grupos activos
+  @Get()
+  listar(@UsuariaActual() yo: Usuaria) {
+    return this.gruposService.listarMios(yo.id);
+  }
+
+  // POST /grupos -> crea un grupo (y me hace miembro)
+  @Post()
+  crear(@UsuariaActual() yo: Usuaria, @Body() datos: CrearGrupoDto) {
+    return this.gruposService.crear(yo.id, datos);
+  }
+
+  // GET /grupos/:id -> detalle (solo miembros)
+  @Get(':id')
+  @UseGuards(MiembroGuard)
+  detalle(@UsuariaActual() yo: Usuaria, @GrupoActual() grupo: Grupo) {
+    return this.gruposService.detalle(grupo, yo.id);
+  }
+
+  // DELETE /grupos/:id -> borra el grupo (solo la creadora)
+  @Delete(':id')
+  @HttpCode(204)
+  @UseGuards(MiembroGuard, CreadoraGuard) // primero uno y después el otro
+  borrar(@GrupoActual() grupo: Grupo) {
+    return this.gruposService.borrar(grupo);
+  }
+
+  // DELETE /grupos/:id/miembros/yo -> salgo del grupo
+  @Delete(':id/miembros/yo')
+  @HttpCode(204)
+  @UseGuards(MiembroGuard)
+  salir(@UsuariaActual() yo: Usuaria, @GrupoActual() grupo: Grupo) {
+    return this.gruposService.salir(grupo, yo.id);
+  }
+
+  // POST /grupos/:id/invitaciones -> crea un enlace (solo la creadora)
+  @Post(':id/invitaciones')
+  @UseGuards(MiembroGuard, CreadoraGuard)
+  crearInvitacion(@GrupoActual() grupo: Grupo) {
+    return this.gruposService.crearInvitacion(grupo);
+  }
+
+  // GET /grupos/:id/invitaciones -> enlaces activos (solo la creadora)
+  @Get(':id/invitaciones')
+  @UseGuards(MiembroGuard, CreadoraGuard)
+  listarInvitaciones(@GrupoActual() grupo: Grupo) {
+    return this.gruposService.listarInvitaciones(grupo);
+  }
+
+  // DELETE /grupos/:id/invitaciones/:invitacionId -> anula un enlace
+  @Delete(':id/invitaciones/:invitacionId')
+  @HttpCode(204)
+  @UseGuards(MiembroGuard, CreadoraGuard)
+  anularInvitacion(
+    @GrupoActual() grupo: Grupo,
+    @Param('invitacionId', ParseUUIDPipe) invitacionId: string,
+  ) {
+    return this.gruposService.anularInvitacion(grupo, invitacionId);
+  }
+}

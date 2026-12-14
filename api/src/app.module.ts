@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { JwtGuard } from './auth/jwt.guard';
 import { comprobarEntorno } from './config/comprobar-entorno';
 import { Grupo } from './grupos/grupo.entity';
+import { GruposModule } from './grupos/grupos.module';
 import { Invitacion } from './grupos/invitacion.entity';
 import { Miembro } from './grupos/miembro.entity';
 import { Actividad } from './horario/actividad.entity';
@@ -54,6 +55,7 @@ import { UsuariasModule } from './usuarias/usuarias.module';
     UsuariasModule,
     AuthModule,
     HorarioModule,
+    GruposModule,
   ],
   controllers: [SaludController],
   // Guards globales: se aplican a todos los endpoints, en este orden

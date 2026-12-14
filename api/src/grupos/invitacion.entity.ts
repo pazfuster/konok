@@ -2,6 +2,7 @@ import {
   Column,
   Entity,
   Index,
+  JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
@@ -25,6 +26,10 @@ export class Invitacion {
   anulada: boolean;
 
   @Index()
+  @Column('uuid')
+  grupoId: string;
+
   @ManyToOne(() => Grupo, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'grupoId' })
   grupo: Grupo;
 }

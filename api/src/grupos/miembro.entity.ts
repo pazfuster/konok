@@ -1,4 +1,4 @@
-import { Entity, Index, ManyToOne, PrimaryColumn } from 'typeorm';
+import { Entity, Index, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { Usuaria } from '../usuarias/usuaria.entity';
 import { Grupo } from './grupo.entity';
 
@@ -15,8 +15,10 @@ export class Miembro {
   usuariaId: string;
 
   @ManyToOne(() => Grupo, (grupo) => grupo.miembros, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'grupoId' })
   grupo: Grupo;
 
   @ManyToOne(() => Usuaria, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'usuariaId' })
   usuaria: Usuaria;
 }
