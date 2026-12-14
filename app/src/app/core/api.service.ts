@@ -6,6 +6,9 @@ import { firstValueFrom } from 'rxjs';
 import type {
   Actividad,
   Aviso,
+  CambioSemana,
+  Disponibilidad,
+  DuracionVinculo,
   Franja,
   Grupo,
   GrupoDetalle,
@@ -63,6 +66,15 @@ export class ApiService {
     return this.pedir(this.http.put<Horario>(`${API}/horario/franjas`, { franjas }));
   }
 
+  // Cambios solo para la semana que empieza ese lunes
+  guardarCambiosSemana(lunes: string, cambios: CambioSemana[]) {
+    return this.pedir(this.http.put<Horario>(`${API}/horario/semanas/${lunes}`, { cambios }));
+  }
+
+  cambiarDisponibilidad(cambios: Partial<Disponibilidad>) {
+    return this.pedir(this.http.patch<Horario>(`${API}/horario/disponibilidad`, cambios));
+  }
+
   crearActividad(datos: { nombre: string; color: string }) {
     return this.pedir(this.http.post<Actividad>(`${API}/horario/actividades`, datos));
   }
@@ -87,6 +99,15 @@ export class ApiService {
 
   grupo(id: string) {
     return this.pedir(this.http.get<GrupoDetalle>(`${API}/grupos/${id}`));
+  }
+
+  // El color con el que yo veo el grupo
+  cambiarMiColor(id: string, color: string) {
+    return this.pedir(this.http.put<GrupoDetalle>(`${API}/grupos/${id}/mi-color`, { color }));
+  }
+
+  renovarGrupo(id: string, duracion: DuracionVinculo) {
+    return this.pedir(this.http.post<GrupoDetalle>(`${API}/grupos/${id}/renovar`, { duracion }));
   }
 
   borrarGrupo(id: string) {

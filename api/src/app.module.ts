@@ -13,6 +13,7 @@ import { GruposModule } from './grupos/grupos.module';
 import { Invitacion } from './grupos/invitacion.entity';
 import { Miembro } from './grupos/miembro.entity';
 import { Actividad } from './horario/actividad.entity';
+import { CambioSemana } from './horario/cambio-semana.entity';
 import { FranjaOcupada } from './horario/franja-ocupada.entity';
 import { HorarioModule } from './horario/horario.module';
 import { HuecosModule } from './huecos/huecos.module';
@@ -51,6 +52,7 @@ import { UsuariasModule } from './usuarias/usuarias.module';
           Quedada,
           Respuesta,
           Aviso,
+          CambioSemana,
         ],
         // Crea y actualiza las tablas a partir de las entidades.
         // En producción se desactiva: un cambio podría borrar datos reales.

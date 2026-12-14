@@ -70,12 +70,6 @@ ion-segment {
   font-size: 0.75rem;
 }
 
-// Viendo una semana concreta no se pinta
-.solo-ver .celda {
-  cursor: default;
-  opacity: 0.6;
-}
-
 // Una quedada encima de la cuadrícula
 .quedada {
   z-index: 1;
@@ -92,4 +86,36 @@ ion-segment {
   white-space: nowrap;
   text-overflow: ellipsis;
   pointer-events: none; // los toques pasan a la casilla de debajo
+}
+
+// Fuera de "Disponible para quedar": una capa gris encima del color
+.celda.fuera,
+.muestra-fuera {
+  background-image: linear-gradient(rgba(120, 120, 140, 0.28), rgba(120, 120, 140, 0.28));
+}
+
+.muestra-quedada {
+  border: 2px solid #1b1a3a;
+  background: var(--konok-menta);
+}
+
+.disponibilidad {
+  margin: 0 0 12px;
+
+  .detalle {
+    display: block;
+    font-size: 0.8rem;
+  }
+
+  ion-toggle::part(label) {
+    white-space: normal;
+  }
+}
+
+.nota.con-boton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
 }

@@ -7,11 +7,13 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   UseGuards,
 } from '@nestjs/common';
 import { UsuariaActual } from '../auth/usuaria-actual.decorator';
 import { Usuaria } from '../usuarias/usuaria.entity';
 import { CrearGrupoDto } from './dto/crear-grupo.dto';
+import { MiColorDto, RenovarGrupoDto } from './dto/grupo-extra.dto';
 import { GrupoActual } from './grupo-actual.decorator';
 import { Grupo } from './grupo.entity';
 import { GruposService } from './grupos.service';
@@ -39,6 +41,29 @@ export class GruposController {
   @UseGuards(MiembroGuard)
   detalle(@UsuariaActual() yo: Usuaria, @GrupoActual() grupo: Grupo) {
     return this.gruposService.detalle(grupo, yo.id);
+  }
+
+  // PUT /grupos/:id/mi-color -> el color con el que yo veo el grupo
+  @Put(':id/mi-color')
+  @UseGuards(MiembroGuard)
+  cambiarMiColor(
+    @UsuariaActual() yo: Usuaria,
+    @GrupoActual() grupo: Grupo,
+    @Body() datos: MiColorDto,
+  ) {
+    return this.gruposService.cambiarMiColor(grupo, yo.id, datos.color);
+  }
+
+  // POST /grupos/:id/renovar -> alarga el grupo desde hoy (solo la creadora)
+  @Post(':id/renovar')
+  @HttpCode(200)
+  @UseGuards(MiembroGuard, CreadoraGuard)
+  renovar(
+    @UsuariaActual() yo: Usuaria,
+    @GrupoActual() grupo: Grupo,
+    @Body() datos: RenovarGrupoDto,
+  ) {
+    return this.gruposService.renovar(grupo, yo.id, datos.duracion);
   }
 
   // DELETE /grupos/:id -> borra el grupo (solo la creadora)

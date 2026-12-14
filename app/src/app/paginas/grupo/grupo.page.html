@@ -15,6 +15,9 @@
 <ion-content class="ion-padding">
   @if (grupo(); as g) {
   <p class="suave subtitulo">{{ g.numMiembros }} personas · solo veis huecos, nunca horarios</p>
+  @if (huecos()?.enPausa) {
+  <p class="nota aviso">Tienes tu disponibilidad en pausa, así que no aparecen huecos. Quítala en Mi horario.</p>
+  }
 
   <!-- ‹ Esta semana › -->
   <div class="navegar-semana">
@@ -125,6 +128,21 @@
         </div>
         <p class="suave">Nadie ve tus otros grupos ni tu horario.</p>
 
+        <h2 class="seccion">Tu color para este grupo</h2>
+        <div class="muestras" role="group" aria-label="Tu color para este grupo">
+          @for (c of paleta; track c) {
+          <button
+            type="button"
+            [style.background]="c"
+            [class.elegido]="g.color.toLowerCase() === c.toLowerCase()"
+            [attr.aria-pressed]="g.color.toLowerCase() === c.toLowerCase()"
+            [attr.aria-label]="'Color ' + c"
+            (click)="cambiarMiColor(c)"
+          ></button>
+          }
+        </div>
+        <p class="suave">Solo cambia cómo lo ves tú.</p>
+
         @if (g.soyCreadora) {
         <ion-button expand="block" shape="round" (click)="invitar()">
           <ion-icon slot="start" name="person-add-outline" aria-hidden="true" />
@@ -145,8 +163,9 @@
         </div>
         } } @else {
         <p class="suave">Solo {{ creadora() }}, que creó el grupo, puede invitar a más personas.</p>
+        } @if (g.soyCreadora) {
+        <ion-button expand="block" fill="outline" shape="round" (click)="renovar()">Renovar grupo</ion-button>
         }
-
         <ion-button expand="block" fill="outline" shape="round" color="medium" class="salir" (click)="salirOBorrar()">
           {{ g.soyCreadora ? 'Borrar grupo' : 'Salir del grupo' }}
         </ion-button>

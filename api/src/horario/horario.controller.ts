@@ -13,6 +13,8 @@ import {
 import { UsuariaActual } from '../auth/usuaria-actual.decorator';
 import { Usuaria } from '../usuarias/usuaria.entity';
 import { CambiarActividadDto, CrearActividadDto } from './dto/actividad.dto';
+import { GuardarCambiosDto } from './dto/cambios-semana.dto';
+import { DisponibilidadDto } from './dto/disponibilidad.dto';
 import { GuardarFranjasDto } from './dto/guardar-franjas.dto';
 import { HorarioService } from './horario.service';
 
@@ -36,6 +38,25 @@ export class HorarioController {
     @Body() datos: GuardarFranjasDto,
   ) {
     return this.horarioService.guardarFranjas(yo.id, datos.franjas);
+  }
+
+  // PUT /horario/semanas/2026-12-14 -> cambios solo para esa semana
+  @Put('semanas/:lunes')
+  guardarCambios(
+    @UsuariaActual() yo: Usuaria,
+    @Param('lunes') lunes: string,
+    @Body() datos: GuardarCambiosDto,
+  ) {
+    return this.horarioService.guardarCambios(yo.id, lunes, datos.cambios);
+  }
+
+  // PATCH /horario/disponibilidad -> franja "Disponible para quedar" y pausa
+  @Patch('disponibilidad')
+  cambiarDisponibilidad(
+    @UsuariaActual() yo: Usuaria,
+    @Body() datos: DisponibilidadDto,
+  ) {
+    return this.horarioService.cambiarDisponibilidad(yo.id, datos);
   }
 
   // POST /horario/actividades -> crea una actividad

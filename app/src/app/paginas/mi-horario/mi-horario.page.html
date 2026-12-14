@@ -8,10 +8,48 @@
   @if (cargando()) {
   <div class="vacio"><ion-spinner /></div>
   } @else {
-  <p class="suave ayuda">
-    Elige una actividad y pinta con el dedo las horas que tienes ocupadas en una semana normal. Solo tú lo ves. Para
-    cambiar el nombre o el color de una actividad, tócala otra vez.
+  <!-- Cuándo se te puede ver libre. Se guarda al momento. -->
+  <ion-list inset="true" class="disponibilidad">
+    <ion-item>
+      <ion-select
+        label="Disponible desde"
+        interface="popover"
+        [value]="disponibilidad().desde"
+        (ionChange)="cambiarDisponibilidad({ desde: $event.detail.value })"
+      >
+        @for (h of horas.slice(0, -1); track h) {
+        <ion-select-option [value]="h">{{ horaTexto(h) }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-select
+        label="hasta"
+        interface="popover"
+        [value]="disponibilidad().hasta"
+        (ionChange)="cambiarDisponibilidad({ hasta: $event.detail.value })"
+      >
+        @for (h of horas.slice(1); track h) {
+        <ion-select-option [value]="h">{{ horaTexto(h) }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-toggle
+        [checked]="disponibilidad().pausada"
+        (ionChange)="cambiarDisponibilidad({ pausada: $event.detail.checked })"
+      >
+        Pausar disponibilidad
+        <span class="suave detalle">Exámenes, vacaciones… te verán ocupada</span>
+      </ion-toggle>
+    </ion-item>
+  </ion-list>
+
+  @if (disponibilidad().pausada) {
+  <p class="nota aviso">
+    <strong>Disponibilidad en pausa.</strong> Tus grupos te ven ocupada y no salen huecos. Tu horario no se borra.
   </p>
+  }
 
   <!-- Qué se ve: la semana tipo o una semana concreta con mis quedadas -->
   <ion-segment
@@ -25,14 +63,23 @@
     }
   </ion-segment>
 
-  @if (semanaVista() !== null) {
-  <p class="suave">
-    Encima de tu semana tipo ves las quedadas a las que vas. Para cambiar tu semana tipo, vuelve a «Semana tipo». @if
-    (bloques().length === 0) {
-    <br /><strong>Esta semana no tienes quedadas.</strong>
-    }
+  @if (semanaVista() === null) {
+  <p class="suave ayuda">
+    Elige una actividad y pinta con el dedo las horas que tienes ocupadas en una semana normal. Solo tú lo ves. Para
+    cambiar el nombre o el color de una actividad, tócala otra vez.
   </p>
   } @else {
+  <p class="suave ayuda">
+    Lo que pintes aquí <strong>solo cambia esta semana</strong>: tu semana tipo sigue igual. Encima ves las quedadas a
+    las que vas.
+  </p>
+  @if (semanaConCambios()) {
+  <div class="nota con-boton">
+    Esta semana tiene cambios respecto a tu semana tipo.
+    <ion-button size="small" fill="outline" (click)="deshacerSemana()">Deshacer</ion-button>
+  </div>
+  } }
+
   <!-- Los pinceles: las actividades y la goma -->
   <div class="pinceles">
     @for (a of actividades(); track a.id) {
@@ -53,7 +100,7 @@
     </ion-chip>
   </div>
 
-  } @if (semanaVista() === null && actividades().length === 0) {
+  @if (semanaVista() === null && actividades().length === 0) {
   <p class="suave">Para empezar, crea alguna:</p>
   <div class="pinceles">
     @for (s of sugerencias; track s) {
@@ -67,12 +114,7 @@
 
   <!-- La cuadrícula: 7 días x 32 medias horas. Cada casilla lleva su fila
        y su columna para que las quedadas se puedan poner encima. -->
-  <div
-    class="cuadricula"
-    [class.solo-ver]="semanaVista() !== null"
-    (pointerdown)="empezar($event)"
-    (pointermove)="mover($event)"
-  >
+  <div class="cuadricula" (pointerdown)="empezar($event)" (pointermove)="mover($event)">
     <div class="esquina" style="grid-row: 1; grid-column: 1"></div>
     @for (d of dias; track $index) {
     <div class="cabecera" [style.grid-row]="1" [style.grid-column]="$index + 2">
@@ -84,10 +126,11 @@
     <div
       class="celda"
       [class.en-punto]="m % 60 === 0"
+      [class.fuera]="fuera(m)"
       [style.grid-row]="fila + 2"
       [style.grid-column]="$index + 2"
       [attr.data-clave]="$index + 1 + '-' + m"
-      [style.background]="colorDe($index + 1, m)"
+      [style.background-color]="colorDe($index + 1, m)"
     ></div>
     } }
 
@@ -104,6 +147,13 @@
     </div>
     }
   </div>
+
+  <div class="leyenda">
+    <span><i class="muestra-fuera"></i>Fuera de tu franja para quedar</span>
+    @if (semanaVista() !== null) {
+    <span><i class="muestra-quedada"></i>Quedada a la que vas</span>
+    }
+  </div>
   }
 </ion-content>
 
@@ -114,7 +164,9 @@
       <ion-button (click)="descartar()">Descartar</ion-button>
     </ion-buttons>
     <ion-buttons slot="end">
-      <ion-button strong="true" [disabled]="guardando()" (click)="guardar()">Guardar horario</ion-button>
+      <ion-button strong="true" [disabled]="guardando()" (click)="guardar()"
+        >{{ cambioEnTipo() ? 'Guardar horario' : 'Guardar cambios de la semana' }}</ion-button
+      >
     </ion-buttons>
   </ion-toolbar>
 </ion-footer>

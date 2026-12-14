@@ -4,6 +4,9 @@ import { App } from 'supertest/types';
 import { Usuaria } from '../src/usuarias/usuaria.entity';
 import { borrarUsuarias, como, crearApp, crearUsuaria } from './utilidades';
 
+// Disponibilidad por defecto: todo el día y sin pausa
+const TODO_EL_DIA = { desde: 480, hasta: 1440, pausada: false };
+
 describe('Mi horario (e2e)', () => {
   let app: INestApplication<App>;
   let ana: Usuaria;
@@ -34,6 +37,8 @@ describe('Mi horario (e2e)', () => {
     expect(res.body).toEqual({
       actividades: [{ id: claseDeAna.id, nombre: 'Clase', color: '#DDF4EF' }],
       franjas: [],
+      cambios: [],
+      disponibilidad: TODO_EL_DIA,
     });
   });
 
@@ -59,7 +64,12 @@ describe('Mi horario (e2e)', () => {
   describe('privacidad', () => {
     it('Bea no ve nada del horario de Ana', async () => {
       const res = await como(app, bea).get('/horario').expect(200);
-      expect(res.body).toEqual({ actividades: [], franjas: [] });
+      expect(res.body).toEqual({
+        actividades: [],
+        franjas: [],
+        cambios: [],
+        disponibilidad: TODO_EL_DIA,
+      });
     });
 
     it('Bea no puede cambiar la actividad de Ana', () =>
@@ -145,6 +155,11 @@ describe('Mi horario (e2e)', () => {
       .delete(`/horario/actividades/${claseDeAna.id}`)
       .expect(204);
     const res = await como(app, ana).get('/horario').expect(200);
-    expect(res.body).toEqual({ actividades: [], franjas: [] });
+    expect(res.body).toEqual({
+      actividades: [],
+      franjas: [],
+      cambios: [],
+      disponibilidad: TODO_EL_DIA,
+    });
   });
 });

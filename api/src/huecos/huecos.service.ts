@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { Between, In, Repository } from 'typeorm';
 import { Grupo } from '../grupos/grupo.entity';
 import { Miembro } from '../grupos/miembro.entity';
+import { CambioSemana } from '../horario/cambio-semana.entity';
 import { FranjaOcupada } from '../horario/franja-ocupada.entity';
+import { Usuaria } from '../usuarias/usuaria.entity';
 import { Respuesta, ValorRespuesta } from '../quedadas/respuesta.entity';
 import {
   calcularHuecos,
@@ -23,28 +25,54 @@ export class HuecosService {
     private readonly franjas: Repository<FranjaOcupada>,
     @InjectRepository(Respuesta)
     private readonly respuestas: Repository<Respuesta>,
+    @InjectRepository(CambioSemana)
+    private readonly cambios: Repository<CambioSemana>,
+    @InjectRepository(Usuaria)
+    private readonly usuarias: Repository<Usuaria>,
   ) {}
 
-  async huecosDelGrupo(grupo: Grupo, duracionMinima: number) {
+  // yoId: quien lo pide, solo para decirle si ella misma está en pausa
+  async huecosDelGrupo(grupo: Grupo, duracionMinima: number, yoId?: string) {
     const ahora = ahoraEnMadrid();
     const lunes = lunesDeLaSemana(ahora.fecha);
+    const hasta = sumarDias(lunes, SEMANAS * 7 - 1);
     const ids = await this.idsDeMiembros(grupo);
 
-    const [ocupadas, bloqueadas] = await Promise.all([
+    const [ocupadas, bloqueadas, cambios, usuarias] = await Promise.all([
       this.franjasOcupadas(ids),
-      this.franjasBloqueadas(ids, lunes, sumarDias(lunes, SEMANAS * 7 - 1)),
+      this.franjasBloqueadas(ids, lunes, hasta),
+      this.cambiosDeSemana(ids, lunes, hasta),
+      this.usuarias.find({
+        select: {
+          id: true,
+          disponibleDesde: true,
+          disponibleHasta: true,
+          pausada: true,
+        },
+        where: { id: In(ids) },
+      }),
     ]);
+    const disponibilidad = new Map(usuarias.map((u) => [u.id, u]));
 
     // Las franjas de cada persona, solo para contar quién está libre.
     // Las personas no llevan nombre: son anónimas dentro del cálculo.
     const personas: Persona[] = ids.map((id) => ({
       ocupadas: ocupadas.get(id) ?? new Set(),
       bloqueadas: bloqueadas.get(id) ?? new Set(),
+      cambios: cambios.get(id) ?? new Map(),
+      desde: disponibilidad.get(id)?.disponibleDesde,
+      hasta: disponibilidad.get(id)?.disponibleHasta,
+      pausada: disponibilidad.get(id)?.pausada,
     }));
 
     const semanas = calcularHuecos({ ahora, personas, duracionMinima });
     // La respuesta solo lleva los huecos: nada de nadie en concreto
-    return { duracionMinima, semanas };
+    // (salvo si yo misma estoy en pausa, para explicarme por qué no hay)
+    return {
+      duracionMinima,
+      enPausa: yoId ? (disponibilidad.get(yoId)?.pausada ?? false) : false,
+      semanas,
+    };
   }
 
   // Los huecos de un día concreto (lo usa quedadas para comprobar una propuesta)
@@ -72,6 +100,26 @@ export class HuecosService {
     const porPersona = new Map<string, Set<string>>();
     for (const f of filas) {
       agregar(porPersona, f.usuariaId, [`${f.diaSemana}-${f.minutoInicio}`]);
+    }
+    return porPersona;
+  }
+
+  // Cambios "solo esta semana" de cada persona: 'fecha-minuto' -> ocupada
+  private async cambiosDeSemana(ids: string[], desde: string, hasta: string) {
+    const filas = await this.cambios.find({
+      select: {
+        usuariaId: true,
+        fecha: true,
+        minutoInicio: true,
+        actividadId: true,
+      },
+      where: { usuariaId: In(ids), fecha: Between(desde, hasta) },
+    });
+    const porPersona = new Map<string, Map<string, boolean>>();
+    for (const c of filas) {
+      const mapa = porPersona.get(c.usuariaId) ?? new Map<string, boolean>();
+      mapa.set(`${c.fecha}-${c.minutoInicio}`, c.actividadId !== null);
+      porPersona.set(c.usuariaId, mapa);
     }
     return porPersona;
   }

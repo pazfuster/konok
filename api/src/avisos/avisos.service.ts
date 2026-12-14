@@ -171,6 +171,11 @@ export class AvisosService implements OnApplicationBootstrap {
     });
   }
 
+  // Al renovar un grupo se borran sus avisos de caducidad
+  async olvidarCaducidad(grupoId: string) {
+    await this.avisos.delete({ grupoId, tipo: TipoAviso.CADUCA });
+  }
+
   // ---------- Avisos de cada día ----------
 
   // Todos los días a las 10:00 de Madrid
@@ -213,7 +218,7 @@ export class AvisosService implements OnApplicationBootstrap {
         TipoAviso.CADUCA,
         {
           texto: `${grupo.nombre} caduca pronto`,
-          detalle: `El ${fecha} se borrará con sus quedadas`,
+          detalle: `El ${fecha} se borrará con sus quedadas. Quien lo creó puede renovarlo.`,
           grupoId: grupo.id,
         },
       );

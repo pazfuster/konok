@@ -7,7 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomBytes } from 'crypto';
-import { DataSource, MoreThan, Repository } from 'typeorm';
+import { DataSource, In, MoreThan, Repository } from 'typeorm';
 import { CrearGrupoDto, DuracionVinculo } from './dto/crear-grupo.dto';
 import { Grupo } from './grupo.entity';
 import { Invitacion } from './invitacion.entity';
@@ -100,8 +100,18 @@ export class GruposService {
       .getRawMany<{ grupoId: string; total: number }>();
     const totales = new Map(cuentas.map((c) => [c.grupoId, c.total]));
 
+    // 3) El color que he elegido yo para cada uno (si he elegido)
+    const mios = await this.miembros.find({
+      where: { usuariaId, grupoId: In(grupos.map((g) => g.id)) },
+    });
+    const colores = new Map(mios.map((m) => [m.grupoId, m.color]));
+
     return grupos.map((g) =>
-      this.resumen({ ...g, numMiembros: totales.get(g.id) ?? 0 }, usuariaId),
+      this.resumen(
+        { ...g, numMiembros: totales.get(g.id) ?? 0 },
+        usuariaId,
+        colores.get(g.id),
+      ),
     );
   }
 
@@ -138,7 +148,11 @@ export class GruposService {
       relations: { usuaria: true },
     });
     return {
-      ...this.resumen({ ...grupo, numMiembros: miembros.length }, usuariaId),
+      ...this.resumen(
+        { ...grupo, numMiembros: miembros.length },
+        usuariaId,
+        miembros.find((m) => m.usuariaId === usuariaId)?.color,
+      ),
       miembros: miembros
         .map((m) => ({
           nombre: m.usuaria.nombre,
@@ -147,6 +161,21 @@ export class GruposService {
         }))
         .sort((a, b) => a.nombre.localeCompare(b.nombre)),
     };
+  }
+
+  // Mi color para este grupo: solo cambia cómo lo veo yo
+  async cambiarMiColor(grupo: Grupo, usuariaId: string, color: string) {
+    await this.miembros.update({ grupoId: grupo.id, usuariaId }, { color });
+    return this.detalle(grupo, usuariaId);
+  }
+
+  // Alarga la vida del grupo desde hoy (solo la creadora)
+  async renovar(grupo: Grupo, usuariaId: string, duracion: DuracionVinculo) {
+    const caducaEn = calcularCaducidad(duracion);
+    await this.grupos.update(grupo.id, { caducaEn });
+    // Los avisos de "caduca pronto" ya no son verdad
+    await this.avisosService.olvidarCaducidad(grupo.id);
+    return this.detalle({ ...grupo, caducaEn }, usuariaId);
   }
 
   // Al borrar el grupo, CASCADE borra sus miembros, invitaciones y quedadas
@@ -309,11 +338,15 @@ export class GruposService {
     };
   }
 
-  private resumen(grupo: Grupo & { numMiembros?: number }, usuariaId: string) {
+  private resumen(
+    grupo: Grupo & { numMiembros?: number },
+    usuariaId: string,
+    miColor?: string | null,
+  ) {
     return {
       id: grupo.id,
       nombre: grupo.nombre,
-      color: grupo.color,
+      color: miColor ?? grupo.color, // el mío, si he elegido uno
       maxPersonas: grupo.maxPersonas,
       numMiembros: grupo.numMiembros,
       caducaEn: grupo.caducaEn,

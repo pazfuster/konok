@@ -32,6 +32,31 @@ export interface Persona {
   ocupadas: Set<string>;
   // Franjas de fechas concretas en las que va a una quedada: '2026-12-14-480'
   bloqueadas: Set<string>;
+  // Cambios "solo esta semana": '2026-12-14-480' -> true (ocupada) o
+  // false (libre aunque en la semana tipo esté ocupada)
+  cambios?: Map<string, boolean>;
+  // Franja en la que está disponible para quedar (por defecto, todo el día)
+  desde?: number;
+  hasta?: number;
+  // Disponibilidad en pausa: nunca aparece libre
+  pausada?: boolean;
+}
+
+// ¿Está libre esta persona en esa media hora de esa fecha?
+export function estaLibre(
+  p: Persona,
+  fecha: string,
+  diaSemana: number,
+  minuto: number,
+) {
+  if (p.pausada) return false;
+  if (minuto < (p.desde ?? PRIMER_MINUTO)) return false;
+  if (minuto >= (p.hasta ?? ULTIMO_MINUTO)) return false;
+  if (p.bloqueadas.has(`${fecha}-${minuto}`)) return false;
+  // Si esa semana tiene un cambio, manda el cambio; si no, la semana tipo
+  const cambio = p.cambios?.get(`${fecha}-${minuto}`);
+  const ocupada = cambio ?? p.ocupadas.has(`${diaSemana}-${minuto}`);
+  return !ocupada;
 }
 
 export interface DatosCalculo {
@@ -73,10 +98,8 @@ function huecosDelDia(fecha: string, diaSemana: number, datos: DatosCalculo) {
   for (let m = PRIMER_MINUTO; m <= ULTIMO_MINUTO; m += MINUTOS_FRANJA) {
     let tipo: 'todas' | 'faltaUna' | null = null;
     if (m < ULTIMO_MINUTO && !yaHaPasado(fecha, m, datos.ahora)) {
-      const libres = datos.personas.filter(
-        (p) =>
-          !p.ocupadas.has(`${diaSemana}-${m}`) &&
-          !p.bloqueadas.has(`${fecha}-${m}`),
+      const libres = datos.personas.filter((p) =>
+        estaLibre(p, fecha, diaSemana, m),
       ).length;
       if (libres === total) tipo = 'todas';
       else if (libres === total - 1 && total >= MINIMO_PARA_FALTA_UNA)

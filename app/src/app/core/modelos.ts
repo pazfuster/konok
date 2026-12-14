@@ -20,9 +20,25 @@ export interface Franja {
   actividadId: string;
 }
 
+// Un cambio "solo esta semana": actividadId null = libre esa media hora
+export interface CambioSemana {
+  fecha: string; // 'AAAA-MM-DD'
+  minutoInicio: number;
+  actividadId: string | null;
+}
+
+// "Disponible para quedar" (minutos desde las 00:00) y la pausa
+export interface Disponibilidad {
+  desde: number;
+  hasta: number;
+  pausada: boolean;
+}
+
 export interface Horario {
   actividades: Actividad[];
   franjas: Franja[];
+  cambios: CambioSemana[];
+  disponibilidad: Disponibilidad;
 }
 
 // ---------- Grupos ----------
@@ -89,6 +105,7 @@ export interface DiaConHuecos {
 
 export interface Huecos {
   duracionMinima: number;
+  enPausa: boolean; // yo misma tengo la disponibilidad en pausa
   semanas: { inicio: string; dias: DiaConHuecos[] }[];
 }
 

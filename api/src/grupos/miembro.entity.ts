@@ -1,4 +1,11 @@
-import { Entity, Index, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryColumn,
+} from 'typeorm';
 import { Usuaria } from '../usuarias/usuaria.entity';
 import { Grupo } from './grupo.entity';
 
@@ -13,6 +20,11 @@ export class Miembro {
   @Index()
   @PrimaryColumn('uuid')
   usuariaId: string;
+
+  // El color con el que YO veo este grupo (solo cambia mi vista).
+  // Si es null, se usa el color del grupo.
+  @Column({ type: 'varchar', length: 7, nullable: true })
+  color: string | null;
 
   @ManyToOne(() => Grupo, (grupo) => grupo.miembros, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'grupoId' })

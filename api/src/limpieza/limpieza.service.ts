@@ -3,6 +3,8 @@ import { Cron } from '@nestjs/schedule';
 import { DataSource, LessThan, LessThanOrEqual } from 'typeorm';
 import { Aviso } from '../avisos/aviso.entity';
 import { Grupo } from '../grupos/grupo.entity';
+import { CambioSemana } from '../horario/cambio-semana.entity';
+import { lunesDeLaSemana } from '../huecos/calcular-huecos';
 import { Invitacion } from '../grupos/invitacion.entity';
 import { ahoraEnMadrid, ZONA_HORARIA } from '../huecos/zona-horaria';
 import { Quedada } from '../quedadas/quedada.entity';
@@ -73,7 +75,13 @@ export class LimpiezaService implements OnApplicationBootstrap {
       ),
     });
 
+    // 5. Cambios "solo esta semana" de semanas que ya han pasado
+    const cambios = await this.datos.getRepository(CambioSemana).delete({
+      fecha: LessThan(lunesDeLaSemana(ahoraEnMadrid().fecha)),
+    });
+
     return {
+      cambios: cambios.affected ?? 0,
       avisos: avisos.affected ?? 0,
       grupos: grupos.affected ?? 0,
       quedadas: quedadas.affected ?? 0,

@@ -44,6 +44,38 @@ function huecosDe(fecha: string, d: DatosCalculo) {
 const DIA_ENTERO = [{ inicio: 480, fin: 1440 }];
 
 describe('calcularHuecos', () => {
+  describe('cambios de una semana, franja disponible y pausa', () => {
+    const SIGUIENTE = sumarDias(LUNES, 7); // el lunes de la semana que viene
+    const conDatos = (extra: object) =>
+      datos({ personas: [{ ...persona('1-600'), ...extra }] });
+
+    it('un cambio "libre" solo libera esa fecha, no la semana tipo', () => {
+      const d = conDatos({ cambios: new Map([[`${LUNES}-600`, false]]) });
+      expect(huecosDe(LUNES, d)).toEqual(DIA_ENTERO);
+      expect(huecosDe(SIGUIENTE, d)).toEqual([
+        { inicio: 480, fin: 600 },
+        { inicio: 630, fin: 1440 },
+      ]);
+    });
+
+    it('un cambio "ocupada" ocupa esa fecha aunque la semana tipo esté libre', () => {
+      const d = conDatos({ cambios: new Map([[`${LUNES}-1200`, true]]) });
+      expect(huecosDe(LUNES, d)).toContainEqual({ inicio: 630, fin: 1200 });
+    });
+
+    it('fuera de la franja "Disponible para quedar" nunca está libre', () => {
+      const d = datos({
+        personas: [{ ...persona(), desde: 1080, hasta: 1320 }],
+      });
+      expect(huecosDe(LUNES, d)).toEqual([{ inicio: 1080, fin: 1320 }]);
+    });
+
+    it('con la disponibilidad en pausa no hay huecos', () => {
+      const d = datos({ personas: [{ ...persona(), pausada: true }] });
+      expect(huecosDe(LUNES, d)).toEqual([]);
+    });
+  });
+
   describe('falta una persona', () => {
     // El lunes, Ana tiene clase de 10:00 a 11:00 y Bea de 10:30 a 11:30
     const ana = persona('1-600', '1-630');

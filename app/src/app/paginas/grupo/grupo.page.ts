@@ -12,6 +12,7 @@ import {
   IonSpinner,
   IonTitle,
   IonToolbar,
+  AlertController,
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -23,7 +24,16 @@ import { ProponerModalComponent } from '../../componentes/proponer-modal/propone
 import { ApiService } from '../../core/api.service';
 import { AvisosService } from '../../core/avisos.service';
 import { diaDeInstante, diasEntre, duracionTexto, horaTexto, numeroDeDia, rangoSemana } from '../../core/formato';
-import type { GrupoDetalle, Hueco, Huecos, Invitacion, NuevaQuedada, Quedada } from '../../core/modelos';
+import type {
+  DuracionVinculo,
+  GrupoDetalle,
+  Hueco,
+  Huecos,
+  Invitacion,
+  NuevaQuedada,
+  Quedada,
+} from '../../core/modelos';
+import { PALETA } from '../../core/paleta';
 
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const HORAS = Array.from({ length: 8 }, (_, i) => 480 + i * 120); // 8:00, 10:00 ... 22:00
@@ -61,6 +71,8 @@ export class GrupoPage implements ViewWillEnter {
   private readonly api = inject(ApiService);
   private readonly avisos = inject(AvisosService);
   private readonly modales = inject(ModalController);
+  private readonly alertas = inject(AlertController);
+  readonly paleta = PALETA;
   private readonly router = inject(Router);
 
   readonly id = input.required<string>(); // el :id de la URL
@@ -272,6 +284,44 @@ export class GrupoPage implements ViewWillEnter {
       await (grupo.soyCreadora ? this.api.borrarGrupo(grupo.id) : this.api.salirDelGrupo(grupo.id));
       this.infoAbierta.set(false);
       await this.router.navigateByUrl('/inicio', { replaceUrl: true });
+    } catch (error) {
+      await this.avisos.error(error);
+    }
+  }
+
+  // ---------- Mi color y renovar ----------
+
+  // Solo cambia cómo veo yo el grupo (en Inicio, en la cuadrícula y en mis quedadas)
+  async cambiarMiColor(color: string) {
+    try {
+      this.grupo.set(await this.api.cambiarMiColor(this.id(), color));
+    } catch (error) {
+      await this.avisos.error(error);
+    }
+  }
+
+  // La creadora elige cuánto más dura, contando desde hoy
+  async renovar() {
+    const alerta = await this.alertas.create({
+      header: 'Renovar grupo',
+      message: 'Elige cuánto durará a partir de hoy. Se mantienen las personas y las quedadas.',
+      inputs: [
+        { type: 'radio', label: '1 mes', value: '1m' },
+        { type: 'radio', label: '3 meses', value: '3m' },
+        { type: 'radio', label: '6 meses', value: '6m' },
+        { type: 'radio', label: '1 año', value: '1a', checked: true },
+      ],
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Renovar', role: 'confirm' },
+      ],
+    });
+    await alerta.present();
+    const { role, data } = await alerta.onWillDismiss<{ values: DuracionVinculo }>();
+    if (role !== 'confirm' || !data) return;
+    try {
+      this.grupo.set(await this.api.renovarGrupo(this.id(), data.values));
+      await this.avisos.exito('Grupo renovado');
     } catch (error) {
       await this.avisos.error(error);
     }

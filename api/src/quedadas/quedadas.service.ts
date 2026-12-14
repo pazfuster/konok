@@ -230,7 +230,14 @@ export class QuedadasService {
     const van = nombres(ValorRespuesta.VOY);
     return {
       id: q.id,
-      grupo: { id: q.grupo.id, nombre: q.grupo.nombre, color: q.grupo.color },
+      grupo: {
+        id: q.grupo.id,
+        nombre: q.grupo.nombre,
+        // el color con el que yo veo el grupo, si he elegido uno
+        color:
+          q.grupo.miembros.find((m) => m.usuariaId === yoId)?.color ??
+          q.grupo.color,
+      },
       fecha: q.fecha,
       minutoInicio: q.minutoInicio,
       duracionMinutos: q.duracionMinutos,
