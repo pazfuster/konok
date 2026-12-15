@@ -1,10 +1,8 @@
 import { Component } from '@angular/core';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 
-// Quién es responsable de los datos y cómo contactar.
-// ⚠️ Rellénalo antes de publicar la app (fase 9).
-const RESPONSABLE = '[Tu nombre y apellidos]';
-const CONTACTO = '[tu-correo-de-contacto]';
+const RESPONSABLE = 'Paz Fuster Giner';
+const CONTACTO = 'pazfusterginer@gmail.com';
 
 // Política de privacidad: qué datos guarda KONOK, para qué y cuánto tiempo.
 @Component({
