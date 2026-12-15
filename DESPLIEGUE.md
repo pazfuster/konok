@@ -5,7 +5,7 @@ KONOK se publica en tres servicios gratuitos:
 | Pieza         | Servicio | Dirección (ejemplo)              |
 | ------------- | -------- | -------------------------------- |
 | App (Ionic)   | Netlify  | `https://konok.netlify.app`      |
-| API (NestJS)  | Render   | `https://konok-api.onrender.com` |
+| API (NestJS)  | Render   | `https://konok-api-974o.onrender.com` |
 | Base de datos | Neon     | (solo la conoce la API)          |
 
 ## Cómo encajan

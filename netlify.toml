@@ -15,7 +15,7 @@
 #    CAMBIA la dirección si Render le da otro nombre a tu API.
 [[redirects]]
   from = "/api/*"
-  to = "https://konok-api.onrender.com/:splat"
+  to = "https://konok-api-974o.onrender.com/:splat"
   status = 200
   force = true
 
@@ -41,3 +41,9 @@
   for = "/ngsw-worker.js"
   [headers.values]
     Cache-Control = "no-cache"
+
+# Tipo correcto para el manifest, para que el móvil reconozca la app instalable
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
