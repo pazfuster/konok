@@ -1,4 +1,5 @@
 import {
+  baseDeLaSemana,
   cabeEnUnHueco,
   calcularHuecos,
   clavesDeFranjas,
@@ -44,6 +45,34 @@ function huecosDe(fecha: string, d: DatosCalculo) {
 const DIA_ENTERO = [{ inicio: 480, fin: 1440 }];
 
 describe('calcularHuecos', () => {
+  describe('horario rotativo (semanas base A, B...)', () => {
+    // Base A: el lunes a las 10:00 ocupada. Base B: el lunes libre.
+    // La A tocó la semana de LUNES, así que la siguiente toca la B.
+    const rota = {
+      ...persona('1-600'),
+      rotacion: { otras: [new Set<string>()], lunesA: LUNES },
+    };
+    const libreEl = (fecha: string) =>
+      huecosDe(fecha, datos({ personas: [rota] })).some(
+        (h) => h.inicio <= 600 && h.fin > 600,
+      );
+
+    it('alterna las bases semana a semana: A, B, A, B', () => {
+      expect(libreEl(LUNES)).toBe(false); // A
+      expect(libreEl(sumarDias(LUNES, 7))).toBe(true); // B
+      expect(libreEl(sumarDias(LUNES, 14))).toBe(false); // A
+      expect(libreEl(sumarDias(LUNES, 21))).toBe(true); // B
+    });
+
+    it('sin rotación se usa siempre la misma semana base', () => {
+      const fija = datos({ personas: [persona('1-600')] });
+      for (const s of [0, 7, 14, 21]) {
+        const h = huecosDe(sumarDias(LUNES, s), fija);
+        expect(h.some((x) => x.inicio <= 600 && x.fin > 600)).toBe(false);
+      }
+    });
+  });
+
   describe('cambios de una semana, franja disponible y pausa', () => {
     const SIGUIENTE = sumarDias(LUNES, 7); // el lunes de la semana que viene
     const conDatos = (extra: object) =>
@@ -246,6 +275,17 @@ describe('calcularHuecos', () => {
 });
 
 describe('fechas', () => {
+  it('qué semana base toca cada semana', () => {
+    // Con 3 bases: A, B, C, A... también para semanas anteriores a la A
+    expect(baseDeLaSemana(LUNES, LUNES, 3)).toBe(0);
+    expect(baseDeLaSemana(LUNES, '2026-12-20', 3)).toBe(0); // domingo, misma semana
+    expect(baseDeLaSemana(LUNES, sumarDias(LUNES, 7), 3)).toBe(1);
+    expect(baseDeLaSemana(LUNES, sumarDias(LUNES, 16), 3)).toBe(2);
+    expect(baseDeLaSemana(LUNES, sumarDias(LUNES, 21), 3)).toBe(0);
+    expect(baseDeLaSemana(LUNES, sumarDias(LUNES, -7), 3)).toBe(2);
+    expect(baseDeLaSemana(LUNES, '2027-01-04', 2)).toBe(1); // cambio de año
+  });
+
   it('sumarDias cruza meses y años', () => {
     expect(sumarDias('2026-12-30', 3)).toBe('2027-01-02');
     expect(sumarDias('2028-02-28', 1)).toBe('2028-02-29'); // año bisiesto

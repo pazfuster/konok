@@ -11,17 +11,23 @@ import {
 import { Usuaria } from '../usuarias/usuaria.entity';
 import { Actividad } from './actividad.entity';
 
-// Media hora ocupada de la semana base. PRIVADA: solo la ve su dueña.
+// Media hora ocupada de una semana base. PRIVADA: solo la ve su dueña.
 // Lo que no está guardado aquí se considera tiempo libre.
 @Entity('franjas_ocupadas')
-// Una usuaria no puede tener dos veces la misma franja
-@Unique(['usuariaId', 'diaSemana', 'minutoInicio'])
+// Una usuaria no puede tener dos veces la misma franja en la misma base
+@Unique(['usuariaId', 'base', 'diaSemana', 'minutoInicio'])
 // Reglas que comprueba la propia base de datos
+@Check('"base" BETWEEN 0 AND 3')
 @Check('"diaSemana" BETWEEN 1 AND 7')
 @Check('"minutoInicio" BETWEEN 480 AND 1410 AND "minutoInicio" % 30 = 0')
 export class FranjaOcupada {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  // De qué semana base es: 0 = A, 1 = B, 2 = C, 3 = D.
+  // Si el horario no rota, todas son de la A.
+  @Column({ type: 'smallint', default: 0 })
+  base: number;
 
   // 1 = lunes ... 7 = domingo
   @Column({ type: 'smallint' })

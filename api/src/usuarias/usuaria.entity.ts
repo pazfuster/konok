@@ -19,6 +19,15 @@ export class Usuaria {
   @Column({ type: 'timestamptz', default: () => 'now()' })
   horarioRevisadoEn: Date;
 
+  // Horario rotativo: cuántas semanas base se van turnando (1 = siempre
+  // la misma) y el lunes de una semana en la que tocó la A. Con eso se
+  // calcula qué base toca cualquier semana.
+  @Column({ type: 'smallint', default: 1 })
+  numBases: number;
+
+  @Column({ type: 'date', nullable: true })
+  lunesBaseA: string | null;
+
   // "Disponible para quedar": fuera de esta franja nunca aparece libre.
   // Minutos desde las 00:00; por defecto, todo el día (8:00 a 24:00).
   @Column({ type: 'smallint', default: 480 })

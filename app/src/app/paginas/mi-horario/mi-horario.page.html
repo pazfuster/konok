@@ -54,25 +54,65 @@
   <!-- Qué se ve: la semana base o una semana concreta con mis quedadas -->
   <ion-segment
     [scrollable]="true"
-    [value]="semanaVista() === null ? 'base' : '' + semanaVista()"
+    [value]="semanaVista() === null ? 'base-' + baseVista() : '' + semanaVista()"
     (ionChange)="cambiarSemana('' + $event.detail.value)"
   >
-    <!-- En otro color: aquí solo están tus cosas, nunca las quedadas -->
-    <ion-segment-button value="base" class="boton-base">
-      <ion-label><ion-icon name="person-outline" aria-hidden="true" /> Semana base</ion-label>
+    <!-- En otro color: aquí solo están tus cosas, nunca las quedadas.
+         Si el horario rota, hay una por base: Base A, Base B... -->
+    @for (letra of bases(); track letra; let b = $index) {
+    <ion-segment-button [value]="'base-' + b" class="boton-base">
+      <ion-label><ion-icon name="person-outline" aria-hidden="true" /> {{ nombreBase(b) }}</ion-label>
     </ion-segment-button>
-    @for (lunes of lunesDeCadaSemana; track lunes; let i = $index) {
-    <ion-segment-button [value]="'' + i">{{ i === 0 ? 'Esta semana' : rangoSemana(lunes) }}</ion-segment-button>
+    } @for (lunes of lunesDeCadaSemana; track lunes; let i = $index) {
+    <ion-segment-button [value]="'' + i">
+      {{ i === 0 ? 'Esta semana' : rangoSemana(lunes) }}{{ bases().length > 1 ? ' · ' + letras[baseDeSemana(i)] : '' }}
+    </ion-segment-button>
     }
   </ion-segment>
 
   @if (semanaVista() === null) {
   <p class="nota nota-base">
+    @if (bases().length === 1) {
     <strong>Tu semana base: solo tus cosas.</strong> Pinta las horas que tienes ocupadas en una semana normal; se repite
-    todas las semanas. Nadie más la ve. Para cambiar el nombre o el color de una actividad, tócala otra vez.
+    todas las semanas. } @else { <strong>Base {{ letras[baseVista()] }}: solo tus cosas.</strong> Tus semanas base se
+    turnan ({{ bases().join(', ') }}): pinta aquí cómo es una semana {{ letras[baseVista()] }}. } Nadie más la ve. Para
+    cambiar el nombre o el color de una actividad, tócala otra vez.
   </p>
+
+  <!-- Horario rotativo: turnos, semanas alternas... Se guarda al momento -->
+  <ion-list inset="true" class="rotacion">
+    <ion-item>
+      <ion-select
+        label="¿Tu horario cambia según la semana?"
+        labelPlacement="stacked"
+        interface="popover"
+        [value]="rotacion().numBases"
+        (ionChange)="cambiarRotacion({ numBases: $event.detail.value })"
+      >
+        <ion-select-option [value]="1">No, todas las semanas son iguales</ion-select-option>
+        <ion-select-option [value]="2">Sí, se turnan 2 semanas (A, B)</ion-select-option>
+        <ion-select-option [value]="3">Sí, se turnan 3 semanas (A, B, C)</ion-select-option>
+        <ion-select-option [value]="4">Sí, se turnan 4 semanas (A, B, C, D)</ion-select-option>
+      </ion-select>
+    </ion-item>
+    @if (bases().length > 1) {
+    <ion-item>
+      <ion-select
+        label="Esta semana toca la"
+        interface="popover"
+        [value]="rotacion().baseEstaSemana"
+        (ionChange)="cambiarRotacion({ baseEstaSemana: $event.detail.value })"
+      >
+        @for (letra of bases(); track letra; let b = $index) {
+        <ion-select-option [value]="b">Base {{ letra }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+    }
+  </ion-list>
   } @else {
   <p class="suave ayuda">
+    @if (bases().length > 1) { Esta semana toca tu <strong>Base {{ letras[baseDeSemana(semanaVista()!)] }}</strong>. }
     Lo que pintes aquí <strong>solo cambia esta semana</strong>: tu semana base sigue igual. Encima ves las quedadas a
     las que vas.
   </p>
@@ -168,7 +208,7 @@
     </ion-buttons>
     <ion-buttons slot="end">
       <ion-button strong="true" [disabled]="guardando()" (click)="guardar()"
-        >{{ cambioEnTipo() ? 'Guardar horario' : 'Guardar cambios de la semana' }}</ion-button
+        >{{ cambioEnBase() ? 'Guardar horario' : 'Guardar cambios de la semana' }}</ion-button
       >
     </ion-buttons>
   </ion-toolbar>

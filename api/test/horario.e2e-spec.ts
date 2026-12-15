@@ -6,6 +6,7 @@ import { borrarUsuarias, como, crearApp, crearUsuaria } from './utilidades';
 
 // Disponibilidad por defecto: todo el día y sin pausa
 const TODO_EL_DIA = { desde: 480, hasta: 1440, pausada: false };
+const SIN_ROTACION = { numBases: 1, baseEstaSemana: 0 };
 
 describe('Mi horario (e2e)', () => {
   let app: INestApplication<App>;
@@ -39,6 +40,7 @@ describe('Mi horario (e2e)', () => {
       franjas: [],
       cambios: [],
       disponibilidad: TODO_EL_DIA,
+      rotacion: SIN_ROTACION,
     });
   });
 
@@ -49,7 +51,8 @@ describe('Mi horario (e2e)', () => {
     ];
     await como(app, ana).put('/horario/franjas').send({ franjas }).expect(200);
     const res = await como(app, ana).get('/horario').expect(200);
-    expect(res.body.franjas).toEqual(franjas);
+    // Si no se dice la base, es la A (0)
+    expect(res.body.franjas).toEqual(franjas.map((x) => ({ base: 0, ...x })));
   });
 
   it('volver a guardar sustituye la semana anterior', async () => {
@@ -58,7 +61,8 @@ describe('Mi horario (e2e)', () => {
     ];
     await como(app, ana).put('/horario/franjas').send({ franjas }).expect(200);
     const res = await como(app, ana).get('/horario').expect(200);
-    expect(res.body.franjas).toEqual(franjas);
+    // Si no se dice la base, es la A (0)
+    expect(res.body.franjas).toEqual(franjas.map((x) => ({ base: 0, ...x })));
   });
 
   describe('privacidad', () => {
@@ -69,6 +73,7 @@ describe('Mi horario (e2e)', () => {
         franjas: [],
         cambios: [],
         disponibilidad: TODO_EL_DIA,
+        rotacion: SIN_ROTACION,
       });
     });
 
@@ -160,6 +165,7 @@ describe('Mi horario (e2e)', () => {
       franjas: [],
       cambios: [],
       disponibilidad: TODO_EL_DIA,
+      rotacion: SIN_ROTACION,
     });
   });
 });

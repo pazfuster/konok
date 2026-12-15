@@ -23,6 +23,7 @@ import type {
   Usuaria,
   ValorRespuesta,
   VistaInvitacion,
+  Rotacion,
 } from './modelos';
 
 // La dirección de la API. Es relativa: en el ordenador, el proxy de Angular
@@ -75,6 +76,10 @@ export class ApiService {
   // Cambios solo para la semana que empieza ese lunes
   guardarCambiosSemana(lunes: string, cambios: CambioSemana[]) {
     return this.pedir(this.http.put<Horario>(`${API}/horario/semanas/${lunes}`, { cambios }));
+  }
+
+  cambiarRotacion(rotacion: Rotacion) {
+    return this.pedir(this.http.patch<Horario>(`${API}/horario/rotacion`, rotacion));
   }
 
   cambiarDisponibilidad(cambios: Partial<Disponibilidad>) {

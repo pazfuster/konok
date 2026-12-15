@@ -4,6 +4,7 @@ import {
   IsArray,
   IsDivisibleBy,
   IsInt,
+  IsOptional,
   IsUUID,
   Max,
   Min,
@@ -12,6 +13,13 @@ import {
 
 // Una media hora ocupada
 export class FranjaDto {
+  // De qué semana base: 0 = A ... 3 = D (si no se dice, la A)
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(3)
+  base: number = 0;
+
   @IsInt({ message: 'El día debe ser un número entero' })
   @Min(1, { message: 'El día debe estar entre 1 (lunes) y 7 (domingo)' })
   @Max(7, { message: 'El día debe estar entre 1 (lunes) y 7 (domingo)' })
@@ -30,8 +38,8 @@ export class FranjaDto {
 // La semana entera: sustituye a la que hubiera guardada
 export class GuardarFranjasDto {
   @IsArray()
-  // 7 días x 32 medias horas (de 8:00 a 24:00) = 224 franjas como máximo
-  @ArrayMaxSize(224, {
+  // 4 bases x 7 días x 32 medias horas (de 8:00 a 24:00) = 896 como máximo
+  @ArrayMaxSize(896, {
     message: 'Hay más franjas de las que caben en una semana',
   })
   @ValidateNested({ each: true }) // valida cada franja con FranjaDto

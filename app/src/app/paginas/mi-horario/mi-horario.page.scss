@@ -142,3 +142,11 @@ ion-segment {
   background: #e4e1f7;
   color: #1b1a3a;
 }
+
+.rotacion {
+  margin: 0 0 12px;
+
+  ion-select::part(label) {
+    white-space: normal;
+  }
+}

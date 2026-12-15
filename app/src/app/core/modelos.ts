@@ -16,6 +16,7 @@ export interface Actividad {
 }
 
 export interface Franja {
+  base?: number; // semana base: 0 = A, 1 = B... (si no rota, siempre la A)
   diaSemana: number; // 1 = lunes ... 7 = domingo
   minutoInicio: number; // minutos desde las 00:00
   actividadId: string;
@@ -40,6 +41,13 @@ export interface Horario {
   franjas: Franja[];
   cambios: CambioSemana[];
   disponibilidad: Disponibilidad;
+  rotacion: Rotacion;
+}
+
+// Horario rotativo: cuántas semanas base se turnan y cuál toca esta semana
+export interface Rotacion {
+  numBases: number; // 1 = no rota
+  baseEstaSemana: number; // 0 = A, 1 = B...
 }
 
 // ---------- Grupos ----------

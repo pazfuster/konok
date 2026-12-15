@@ -28,8 +28,11 @@ export interface DiaConHuecos {
 // Lo que hace falta saber de cada persona del grupo. El servidor lo usa
 // para contar, pero nunca lo devuelve: la respuesta solo lleva huecos.
 export interface Persona {
-  // Franjas de su semana base que tiene ocupadas: '1-480' = lunes 8:00
+  // Franjas de su semana base (la A) que tiene ocupadas: '1-480' = lunes 8:00
   ocupadas: Set<string>;
+  // Solo si su horario rota: las bases B, C, D (con las mismas claves) y
+  // el lunes de una semana en la que tocó la A
+  rotacion?: { otras: Set<string>[]; lunesA: string };
   // Franjas de fechas concretas en las que va a una quedada: '2026-12-14-480'
   bloqueadas: Set<string>;
   // Cambios "solo esta semana": '2026-12-14-480' -> true (ocupada) o
@@ -54,9 +57,34 @@ export function estaLibre(
   if (minuto >= (p.hasta ?? ULTIMO_MINUTO)) return false;
   if (p.bloqueadas.has(`${fecha}-${minuto}`)) return false;
   // Si esa semana tiene un cambio, manda el cambio; si no, la semana base
+  // que le toque esa semana
   const cambio = p.cambios?.get(`${fecha}-${minuto}`);
-  const ocupada = cambio ?? p.ocupadas.has(`${diaSemana}-${minuto}`);
+  const ocupada = cambio ?? baseDe(p, fecha).has(`${diaSemana}-${minuto}`);
   return !ocupada;
+}
+
+// Las franjas ocupadas de la semana base que le toca esa fecha
+function baseDe(p: Persona, fecha: string) {
+  if (!p.rotacion) return p.ocupadas;
+  const n = p.rotacion.otras.length + 1;
+  const base = baseDeLaSemana(p.rotacion.lunesA, fecha, n);
+  return base === 0 ? p.ocupadas : p.rotacion.otras[base - 1];
+}
+
+// Qué base toca (0 = A, 1 = B...) la semana de esa fecha, si la A tocó la
+// semana de "lunesA" y se turnan "numBases" bases: A, B, A, B...
+export function baseDeLaSemana(
+  lunesA: string,
+  fecha: string,
+  numBases: number,
+) {
+  const DIA = 24 * 60 * 60 * 1000;
+  const semanas = Math.round(
+    (Date.parse(lunesDeLaSemana(fecha)) - Date.parse(lunesDeLaSemana(lunesA))) /
+      (7 * DIA),
+  );
+  // % de JavaScript puede dar negativo (semanas antes de lunesA): lo corregimos
+  return ((semanas % numBases) + numBases) % numBases;
 }
 
 export interface DatosCalculo {

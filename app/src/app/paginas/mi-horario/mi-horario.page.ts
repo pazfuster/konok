@@ -29,9 +29,9 @@ import { ActividadModalComponent } from '../../componentes/actividad-modal/activ
 import { ApiService } from '../../core/api.service';
 import { AvisosService } from '../../core/avisos.service';
 import { diasEntre, horaTexto, hoyEnMadrid, lunesDe, rangoSemana, sumarDias } from '../../core/formato';
-import type { Actividad, CambioSemana, Disponibilidad, Quedada } from '../../core/modelos';
+import type { Actividad, CambioSemana, Disponibilidad, Horario, Quedada, Rotacion } from '../../core/modelos';
 
-// Clave de una franja: '1-480' = lunes a las 8:00
+// Clave de una franja: '0-1-480' = base A, lunes a las 8:00
 type Semana = Record<string, string>; // clave -> id de la actividad
 // Clave de un cambio: '2026-12-14-480'. null = libre esa media hora
 type Cambios = Record<string, string | null>;
@@ -40,6 +40,7 @@ const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const MINUTOS = Array.from({ length: 32 }, (_, i) => 480 + i * 30); // 8:00 ... 23:30
 const SUGERENCIAS = ['Clase', 'Trabajo', 'Gym', 'Familia'];
 const BORRAR = 'borrar';
+const LETRAS = ['A', 'B', 'C', 'D'];
 // Horas para "Disponible para quedar": 8:00 ... 24:00
 const HORAS = Array.from({ length: 33 }, (_, i) => 480 + i * 30);
 
@@ -79,6 +80,7 @@ export class MiHorarioPage implements ViewWillEnter {
   readonly BORRAR = BORRAR;
   readonly horaTexto = horaTexto;
   readonly horas = HORAS;
+  readonly letras = LETRAS;
 
   readonly cargando = signal(true);
   readonly guardando = signal(false);
@@ -90,15 +92,19 @@ export class MiHorarioPage implements ViewWillEnter {
   readonly cambios = signal<Cambios>({});
   readonly cambiosGuardados = signal<Cambios>({});
   readonly disponibilidad = signal<Disponibilidad>({ desde: 480, hasta: 1440, pausada: false });
+  // Horario rotativo y la semana base que se está pintando (0 = A)
+  readonly rotacion = signal<Rotacion>({ numBases: 1, baseEstaSemana: 0 });
+  readonly baseVista = signal(0);
+  readonly bases = computed(() => LETRAS.slice(0, this.rotacion().numBases));
 
   // computed: se recalcula solo cuando cambian las signals que usa
   readonly colores = computed(() => new Map(this.actividades().map((a) => [a.id, a.color])));
-  readonly cambioEnTipo = computed(
+  readonly cambioEnBase = computed(
     () => JSON.stringify(ordenar(this.semana())) !== JSON.stringify(ordenar(this.guardada())),
   );
   readonly hayCambios = computed(
     () =>
-      this.cambioEnTipo() ||
+      this.cambioEnBase() ||
       JSON.stringify(ordenar(this.cambios())) !== JSON.stringify(ordenar(this.cambiosGuardados())),
   );
 
@@ -140,7 +146,23 @@ export class MiHorarioPage implements ViewWillEnter {
   });
 
   cambiarSemana(valor: string) {
-    this.semanaVista.set(valor === 'base' ? null : Number(valor));
+    if (valor.startsWith('base-')) {
+      this.semanaVista.set(null);
+      this.baseVista.set(Number(valor.slice(5)));
+    } else {
+      this.semanaVista.set(Number(valor));
+    }
+  }
+
+  // Qué base toca una semana (0 = esta, 1 = la siguiente...): se van turnando
+  baseDeSemana(vista: number) {
+    const { numBases, baseEstaSemana } = this.rotacion();
+    return (baseEstaSemana + vista) % numBases;
+  }
+
+  // El nombre de la pestaña de una base: "Semana base" o "Base A", "Base B"...
+  nombreBase(base: number) {
+    return this.rotacion().numBases === 1 ? 'Semana base' : `Base ${LETRAS[base]}`;
   }
 
   // La fecha de un día (1 = lunes) de la semana que se ve
@@ -156,7 +178,48 @@ export class MiHorarioPage implements ViewWillEnter {
       const clave = `${this.fechaDe(vista, dia)}-${minuto}`;
       if (clave in this.cambios()) return this.cambios()[clave] ?? undefined;
     }
-    return this.semana()[`${dia}-${minuto}`];
+    return this.semana()[this.claveBase(dia, minuto)];
+  }
+
+  // La clave en la semana base que se ve o, en una semana concreta,
+  // en la base que le toca a esa semana
+  private claveBase(dia: number, minuto: number) {
+    const vista = this.semanaVista();
+    const base = vista === null ? this.baseVista() : this.baseDeSemana(vista);
+    return `${base}-${dia}-${minuto}`;
+  }
+
+  // ---------- Horario rotativo ----------
+  // Se guarda en cuanto se cambia (como la disponibilidad)
+
+  async cambiarRotacion(cambio: Partial<Rotacion>) {
+    const nueva = { ...this.rotacion(), ...cambio };
+    // Si baja el número de bases, la que toca tiene que seguir existiendo
+    if (nueva.baseEstaSemana >= nueva.numBases) nueva.baseEstaSemana = 0;
+    if (this.hayCambios()) {
+      await this.avisos.exito('Guarda o descarta antes lo que has pintado');
+      this.rotacion.update((r) => ({ ...r })); // vuelve a poner lo de antes
+      return;
+    }
+    // Al quitar bases se borra lo pintado en ellas: mejor preguntar
+    const seBorran = Object.keys(this.guardada()).some((k) => Number(k.split('-')[0]) >= nueva.numBases);
+    if (seBorran) {
+      const seguro = await this.avisos.confirmar(
+        'Quitar semanas base',
+        `Se borrará lo que has pintado en la base ${LETRAS.slice(nueva.numBases, this.rotacion().numBases).join(', ')}.`,
+        'Quitar',
+      );
+      if (!seguro) {
+        this.rotacion.update((r) => ({ ...r }));
+        return;
+      }
+    }
+    try {
+      this.ponerHorario(await this.api.cambiarRotacion(nueva));
+    } catch (error) {
+      await this.avisos.error(error);
+      this.rotacion.update((r) => ({ ...r }));
+    }
   }
 
   // Fuera de "Disponible para quedar": se ve más apagado
@@ -233,30 +296,37 @@ export class MiHorarioPage implements ViewWillEnter {
   async cargar() {
     this.cargando.set(true);
     try {
-      const { actividades, franjas, cambios, disponibilidad } = await this.api.horario();
-      const semana: Semana = {};
-      for (const f of franjas) {
-        semana[`${f.diaSemana}-${f.minutoInicio}`] = f.actividadId;
-      }
-      const deLaSemana: Cambios = {};
-      for (const c of cambios) {
-        deLaSemana[`${c.fecha}-${c.minutoInicio}`] = c.actividadId;
-      }
-      this.actividades.set(actividades);
-      this.semana.set(semana);
-      this.guardada.set({ ...semana });
-      this.cambios.set(deLaSemana);
-      this.cambiosGuardados.set({ ...deLaSemana });
-      this.disponibilidad.set(disponibilidad);
+      const horario = await this.api.horario();
+      this.ponerHorario(horario);
       // Si no hay pincel elegido, cogemos la primera actividad
-      if (!this.pincel() && actividades.length > 0) {
-        this.pincel.set(actividades[0].id);
+      if (!this.pincel() && horario.actividades.length > 0) {
+        this.pincel.set(horario.actividades[0].id);
       }
     } catch (error) {
       await this.avisos.error(error);
     } finally {
       this.cargando.set(false);
     }
+  }
+
+  // Pasa lo que devuelve la API a las signals de la pantalla
+  private ponerHorario({ actividades, franjas, cambios, disponibilidad, rotacion }: Horario) {
+    const semana: Semana = {};
+    for (const f of franjas) {
+      semana[`${f.base ?? 0}-${f.diaSemana}-${f.minutoInicio}`] = f.actividadId;
+    }
+    const deLaSemana: Cambios = {};
+    for (const c of cambios) {
+      deLaSemana[`${c.fecha}-${c.minutoInicio}`] = c.actividadId;
+    }
+    this.actividades.set(actividades);
+    this.semana.set(semana);
+    this.guardada.set({ ...semana });
+    this.cambios.set(deLaSemana);
+    this.cambiosGuardados.set({ ...deLaSemana });
+    this.disponibilidad.set(disponibilidad);
+    this.rotacion.set(rotacion);
+    if (this.baseVista() >= rotacion.numBases) this.baseVista.set(0);
   }
 
   colorDe(dia: number, minuto: number) {
@@ -311,12 +381,13 @@ export class MiHorarioPage implements ViewWillEnter {
     else return; // ya estaba así
 
     const vista = this.semanaVista();
+    const claveBase = this.claveBase(dia, minuto);
     if (vista === null) {
-      // Semana base: se cambia para todas las semanas
+      // Semana base: se cambia para todas las semanas en las que toca
       this.semana.update((s) => {
         const copia = { ...s };
-        if (nuevo) copia[clave] = nuevo;
-        else delete copia[clave];
+        if (nuevo) copia[claveBase] = nuevo;
+        else delete copia[claveBase];
         return copia;
       });
     } else {
@@ -325,7 +396,7 @@ export class MiHorarioPage implements ViewWillEnter {
       const fecha = `${this.fechaDe(vista, dia)}-${minuto}`;
       this.cambios.update((c) => {
         const copia = { ...c };
-        if (nuevo === this.semana()[clave]) delete copia[fecha];
+        if (nuevo === this.semana()[claveBase]) delete copia[fecha];
         else copia[fecha] = nuevo ?? null;
         return copia;
       });
@@ -337,10 +408,10 @@ export class MiHorarioPage implements ViewWillEnter {
   async guardar() {
     this.guardando.set(true);
     try {
-      if (this.cambioEnTipo()) {
+      if (this.cambioEnBase()) {
         const franjas = Object.entries(this.semana()).map(([clave, actividadId]) => {
-          const [dia, minuto] = clave.split('-').map(Number);
-          return { diaSemana: dia, minutoInicio: minuto, actividadId };
+          const [base, dia, minuto] = clave.split('-').map(Number);
+          return { base, diaSemana: dia, minutoInicio: minuto, actividadId };
         });
         await this.api.guardarFranjas(franjas);
         this.guardada.set({ ...this.semana() });

@@ -48,6 +48,8 @@ export class HuecosService {
           disponibleDesde: true,
           disponibleHasta: true,
           pausada: true,
+          numBases: true,
+          lunesBaseA: true,
         },
         where: { id: In(ids) },
       }),
@@ -57,7 +59,7 @@ export class HuecosService {
     // Las franjas de cada persona, solo para contar quién está libre.
     // Las personas no llevan nombre: son anónimas dentro del cálculo.
     const personas: Persona[] = ids.map((id) => ({
-      ocupadas: ocupadas.get(id) ?? new Set(),
+      ...basesDe(ocupadas.get(id), disponibilidad.get(id)),
       bloqueadas: bloqueadas.get(id) ?? new Set(),
       cambios: cambios.get(id) ?? new Map(),
       desde: disponibilidad.get(id)?.disponibleDesde,
@@ -94,12 +96,26 @@ export class HuecosService {
   // Las actividades (qué hace cada una) no se leen nunca.
   private async franjasOcupadas(ids: string[]) {
     const filas = await this.franjas.find({
-      select: { usuariaId: true, diaSemana: true, minutoInicio: true },
+      select: {
+        usuariaId: true,
+        base: true,
+        diaSemana: true,
+        minutoInicio: true,
+      },
       where: { usuariaId: In(ids) },
     });
-    const porPersona = new Map<string, Set<string>>();
+    // usuaria -> [franjas de la A, de la B, de la C, de la D]
+    const porPersona = new Map<string, Set<string>[]>();
     for (const f of filas) {
-      agregar(porPersona, f.usuariaId, [`${f.diaSemana}-${f.minutoInicio}`]);
+      if (!porPersona.has(f.usuariaId)) {
+        porPersona.set(
+          f.usuariaId,
+          [0, 1, 2, 3].map(() => new Set<string>()),
+        );
+      }
+      porPersona
+        .get(f.usuariaId)!
+        [f.base].add(`${f.diaSemana}-${f.minutoInicio}`);
     }
     return porPersona;
   }
@@ -166,4 +182,18 @@ function agregar(mapa: Map<string, Set<string>>, id: string, claves: string[]) {
   const conjunto = mapa.get(id) ?? new Set<string>();
   claves.forEach((c) => conjunto.add(c));
   mapa.set(id, conjunto);
+}
+
+// La base A y, si su horario rota, las demás bases y desde cuándo
+function basesDe(
+  bases: Set<string>[] | undefined,
+  yo: { numBases: number; lunesBaseA: string | null } | undefined,
+): Pick<Persona, 'ocupadas' | 'rotacion'> {
+  const vacias = [0, 1, 2, 3].map(() => new Set<string>());
+  const [a, ...otras] = bases ?? vacias;
+  if (!yo || yo.numBases <= 1 || !yo.lunesBaseA) return { ocupadas: a };
+  return {
+    ocupadas: a,
+    rotacion: { otras: otras.slice(0, yo.numBases - 1), lunesA: yo.lunesBaseA },
+  };
 }

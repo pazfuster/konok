@@ -5,12 +5,18 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, DataSource, In, MoreThanOrEqual, Repository } from 'typeorm';
-import { lunesDeLaSemana, SEMANAS, sumarDias } from '../huecos/calcular-huecos';
+import {
+  baseDeLaSemana,
+  lunesDeLaSemana,
+  SEMANAS,
+  sumarDias,
+} from '../huecos/calcular-huecos';
 import { ahoraEnMadrid } from '../huecos/zona-horaria';
 import { Actividad } from './actividad.entity';
 import { CambioSemana } from './cambio-semana.entity';
 import { CambioDto } from './dto/cambios-semana.dto';
 import { DisponibilidadDto } from './dto/disponibilidad.dto';
+import { RotacionDto } from './dto/rotacion.dto';
 import { CambiarActividadDto, CrearActividadDto } from './dto/actividad.dto';
 import { FranjaDto } from './dto/guardar-franjas.dto';
 import { FranjaOcupada } from './franja-ocupada.entity';
@@ -45,9 +51,14 @@ export class HorarioService {
         order: { nombre: 'ASC' },
       }),
       this.franjas.find({
-        select: { diaSemana: true, minutoInicio: true, actividadId: true },
+        select: {
+          base: true,
+          diaSemana: true,
+          minutoInicio: true,
+          actividadId: true,
+        },
         where: { usuariaId },
-        order: { diaSemana: 'ASC', minutoInicio: 'ASC' },
+        order: { base: 'ASC', diaSemana: 'ASC', minutoInicio: 'ASC' },
       }),
       this.cambios.find({
         select: { fecha: true, minutoInicio: true, actividadId: true },
@@ -65,7 +76,41 @@ export class HorarioService {
         hasta: yo.disponibleHasta,
         pausada: yo.pausada,
       },
+      // Cuántas semanas base se turnan y cuál toca esta semana
+      rotacion: {
+        numBases: yo.numBases,
+        baseEstaSemana: yo.lunesBaseA
+          ? baseDeLaSemana(yo.lunesBaseA, esteLunes, yo.numBases)
+          : 0,
+      },
     };
+  }
+
+  // Horario rotativo: cuántas bases se turnan y cuál toca esta semana.
+  // Guardamos el lunes en el que "tocó la A" contando hacia atrás desde
+  // hoy; con eso se sabe qué base toca cualquier semana.
+  async cambiarRotacion(usuariaId: string, datos: RotacionDto) {
+    if (datos.baseEstaSemana >= datos.numBases) {
+      throw new BadRequestException('Esa semana base no existe');
+    }
+    const esteLunes = lunesDeLaSemana(ahoraEnMadrid().fecha);
+    await this.dataSource.transaction(async (bd) => {
+      await bd.update(Usuaria, usuariaId, {
+        numBases: datos.numBases,
+        lunesBaseA: sumarDias(esteLunes, -7 * datos.baseEstaSemana),
+      });
+      // Si quita bases (por ejemplo, de A/B/C a A/B), se borra lo pintado en ellas
+      await bd
+        .createQueryBuilder()
+        .delete()
+        .from(FranjaOcupada)
+        .where('"usuariaId" = :usuariaId AND base >= :numBases', {
+          usuariaId,
+          numBases: datos.numBases,
+        })
+        .execute();
+    });
+    return this.leer(usuariaId);
   }
 
   // Guarda los cambios de una semana concreta ("solo esta semana").
@@ -168,14 +213,19 @@ export class HorarioService {
     await this.actividades.remove(actividad);
   }
 
-  // Sustituye toda la semana de una vez
+  // Sustituye todas las semanas base de una vez
   async guardarFranjas(usuariaId: string, franjas: FranjaDto[]) {
-    // No puede haber dos actividades en la misma media hora
+    // No puede haber dos actividades en la misma media hora de la misma base
     const claves = new Set(
-      franjas.map((f) => `${f.diaSemana}-${f.minutoInicio}`),
+      franjas.map((f) => `${f.base}-${f.diaSemana}-${f.minutoInicio}`),
     );
     if (claves.size !== franjas.length) {
       throw new BadRequestException('Hay franjas repetidas');
+    }
+    // Solo en las bases que tiene (si no rota, solo la A)
+    const yo = await this.usuarias.findOneByOrFail({ id: usuariaId });
+    if (franjas.some((f) => f.base >= yo.numBases)) {
+      throw new BadRequestException('Esa semana base no existe');
     }
 
     // Solo se pueden usar actividades propias

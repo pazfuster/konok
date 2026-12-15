@@ -15,6 +15,7 @@ import { Usuaria } from '../usuarias/usuaria.entity';
 import { CambiarActividadDto, CrearActividadDto } from './dto/actividad.dto';
 import { GuardarCambiosDto } from './dto/cambios-semana.dto';
 import { DisponibilidadDto } from './dto/disponibilidad.dto';
+import { RotacionDto } from './dto/rotacion.dto';
 import { GuardarFranjasDto } from './dto/guardar-franjas.dto';
 import { HorarioService } from './horario.service';
 
@@ -48,6 +49,12 @@ export class HorarioController {
     @Body() datos: GuardarCambiosDto,
   ) {
     return this.horarioService.guardarCambios(yo.id, lunes, datos.cambios);
+  }
+
+  // PATCH /horario/rotacion -> horario rotativo (bases A, B, C, D)
+  @Patch('rotacion')
+  cambiarRotacion(@UsuariaActual() yo: Usuaria, @Body() datos: RotacionDto) {
+    return this.horarioService.cambiarRotacion(yo.id, datos);
   }
 
   // PATCH /horario/disponibilidad -> franja "Disponible para quedar" y pausa
