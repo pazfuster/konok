@@ -90,7 +90,7 @@ export class HuecosService {
     return miembros.map((m) => m.usuariaId);
   }
 
-  // Franjas de la semana tipo ocupadas, agrupadas por persona.
+  // Franjas de la semana base ocupadas, agrupadas por persona.
   // Las actividades (qué hace cada una) no se leen nunca.
   private async franjasOcupadas(ids: string[]) {
     const filas = await this.franjas.find({

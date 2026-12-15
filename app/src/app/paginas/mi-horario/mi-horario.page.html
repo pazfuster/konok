@@ -51,31 +51,34 @@
   </p>
   }
 
-  <!-- Qué se ve: la semana tipo o una semana concreta con mis quedadas -->
+  <!-- Qué se ve: la semana base o una semana concreta con mis quedadas -->
   <ion-segment
     [scrollable]="true"
-    [value]="semanaVista() === null ? 'tipo' : '' + semanaVista()"
+    [value]="semanaVista() === null ? 'base' : '' + semanaVista()"
     (ionChange)="cambiarSemana('' + $event.detail.value)"
   >
-    <ion-segment-button value="tipo">Semana tipo</ion-segment-button>
+    <!-- En otro color: aquí solo están tus cosas, nunca las quedadas -->
+    <ion-segment-button value="base" class="boton-base">
+      <ion-label><ion-icon name="person-outline" aria-hidden="true" /> Semana base</ion-label>
+    </ion-segment-button>
     @for (lunes of lunesDeCadaSemana; track lunes; let i = $index) {
     <ion-segment-button [value]="'' + i">{{ i === 0 ? 'Esta semana' : rangoSemana(lunes) }}</ion-segment-button>
     }
   </ion-segment>
 
   @if (semanaVista() === null) {
-  <p class="suave ayuda">
-    Elige una actividad y pinta con el dedo las horas que tienes ocupadas en una semana normal. Solo tú lo ves. Para
-    cambiar el nombre o el color de una actividad, tócala otra vez.
+  <p class="nota nota-base">
+    <strong>Tu semana base: solo tus cosas.</strong> Pinta las horas que tienes ocupadas en una semana normal; se repite
+    todas las semanas. Nadie más la ve. Para cambiar el nombre o el color de una actividad, tócala otra vez.
   </p>
   } @else {
   <p class="suave ayuda">
-    Lo que pintes aquí <strong>solo cambia esta semana</strong>: tu semana tipo sigue igual. Encima ves las quedadas a
+    Lo que pintes aquí <strong>solo cambia esta semana</strong>: tu semana base sigue igual. Encima ves las quedadas a
     las que vas.
   </p>
   @if (semanaConCambios()) {
   <div class="nota con-boton">
-    Esta semana tiene cambios respecto a tu semana tipo.
+    Esta semana tiene cambios respecto a tu semana base.
     <ion-button size="small" fill="outline" (click)="deshacerSemana()">Deshacer</ion-button>
   </div>
   } }

@@ -17,7 +17,7 @@ import { Respuesta } from './respuesta.entity';
 // No guardamos si "sale": se calcula contando los "Voy".
 //
 // La hora se guarda como "hora de pared" de España (fecha + minuto),
-// igual que la semana tipo. Así se compara directamente con los huecos
+// igual que la semana base. Así se compara directamente con los huecos
 // y no hay que convertir zonas horarias.
 @Entity('quedadas')
 @Index(['grupoId', 'fecha'])

@@ -28,12 +28,12 @@ export interface DiaConHuecos {
 // Lo que hace falta saber de cada persona del grupo. El servidor lo usa
 // para contar, pero nunca lo devuelve: la respuesta solo lleva huecos.
 export interface Persona {
-  // Franjas de su semana tipo que tiene ocupadas: '1-480' = lunes 8:00
+  // Franjas de su semana base que tiene ocupadas: '1-480' = lunes 8:00
   ocupadas: Set<string>;
   // Franjas de fechas concretas en las que va a una quedada: '2026-12-14-480'
   bloqueadas: Set<string>;
   // Cambios "solo esta semana": '2026-12-14-480' -> true (ocupada) o
-  // false (libre aunque en la semana tipo esté ocupada)
+  // false (libre aunque en la semana base esté ocupada)
   cambios?: Map<string, boolean>;
   // Franja en la que está disponible para quedar (por defecto, todo el día)
   desde?: number;
@@ -53,7 +53,7 @@ export function estaLibre(
   if (minuto < (p.desde ?? PRIMER_MINUTO)) return false;
   if (minuto >= (p.hasta ?? ULTIMO_MINUTO)) return false;
   if (p.bloqueadas.has(`${fecha}-${minuto}`)) return false;
-  // Si esa semana tiene un cambio, manda el cambio; si no, la semana tipo
+  // Si esa semana tiene un cambio, manda el cambio; si no, la semana base
   const cambio = p.cambios?.get(`${fecha}-${minuto}`);
   const ocupada = cambio ?? p.ocupadas.has(`${diaSemana}-${minuto}`);
   return !ocupada;

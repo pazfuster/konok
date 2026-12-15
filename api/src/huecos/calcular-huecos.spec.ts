@@ -29,7 +29,7 @@ function datos({
   };
 }
 
-// Una persona con esas franjas de su semana tipo ocupadas
+// Una persona con esas franjas de su semana base ocupadas
 const persona = (...ocupadas: string[]) => ({
   ocupadas: new Set(ocupadas),
   bloqueadas: new Set<string>(),
@@ -49,7 +49,7 @@ describe('calcularHuecos', () => {
     const conDatos = (extra: object) =>
       datos({ personas: [{ ...persona('1-600'), ...extra }] });
 
-    it('un cambio "libre" solo libera esa fecha, no la semana tipo', () => {
+    it('un cambio "libre" solo libera esa fecha, no la semana base', () => {
       const d = conDatos({ cambios: new Map([[`${LUNES}-600`, false]]) });
       expect(huecosDe(LUNES, d)).toEqual(DIA_ENTERO);
       expect(huecosDe(SIGUIENTE, d)).toEqual([
@@ -58,7 +58,7 @@ describe('calcularHuecos', () => {
       ]);
     });
 
-    it('un cambio "ocupada" ocupa esa fecha aunque la semana tipo esté libre', () => {
+    it('un cambio "ocupada" ocupa esa fecha aunque la semana base esté libre', () => {
       const d = conDatos({ cambios: new Map([[`${LUNES}-1200`, true]]) });
       expect(huecosDe(LUNES, d)).toContainEqual({ inicio: 630, fin: 1200 });
     });
@@ -149,7 +149,7 @@ describe('calcularHuecos', () => {
       ]);
     });
 
-    it('la semana tipo se repite todas las semanas', () => {
+    it('la semana base se repite todas las semanas', () => {
       const d = datos({ ocupadas: new Set(['1-480']) });
       for (const lunes of [
         '2026-12-14',

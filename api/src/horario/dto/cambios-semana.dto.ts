@@ -12,7 +12,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-// Una media hora de una fecha concreta que no es como en la semana tipo
+// Una media hora de una fecha concreta que no es como en la semana base
 export class CambioDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'La fecha debe ser AAAA-MM-DD' })
   fecha: string;

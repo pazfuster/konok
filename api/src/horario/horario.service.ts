@@ -34,7 +34,7 @@ export class HorarioService {
     private readonly dataSource: DataSource,
   ) {}
 
-  // Mi horario completo: mis actividades, mi semana tipo, los cambios de
+  // Mi horario completo: mis actividades, mi semana base, los cambios de
   // esta semana y las 3 siguientes, y mi disponibilidad
   async leer(usuariaId: string) {
     const esteLunes = lunesDeLaSemana(ahoraEnMadrid().fecha);
@@ -69,7 +69,7 @@ export class HorarioService {
   }
 
   // Guarda los cambios de una semana concreta ("solo esta semana").
-  // Sustituyen a los que hubiera esa semana; la semana tipo no se toca.
+  // Sustituyen a los que hubiera esa semana; la semana base no se toca.
   async guardarCambios(usuariaId: string, lunes: string, cambios: CambioDto[]) {
     const esValida =
       /^\d{4}-\d{2}-\d{2}$/.test(lunes) &&

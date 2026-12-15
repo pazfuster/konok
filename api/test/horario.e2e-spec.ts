@@ -42,7 +42,7 @@ describe('Mi horario (e2e)', () => {
     });
   });
 
-  it('guarda y lee la semana tipo', async () => {
+  it('guarda y lee la semana base', async () => {
     const franjas = [
       { diaSemana: 1, minutoInicio: 480, actividadId: claseDeAna.id },
       { diaSemana: 1, minutoInicio: 510, actividadId: claseDeAna.id },

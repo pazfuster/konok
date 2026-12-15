@@ -1,7 +1,7 @@
 # KONOK
 
 Aplicación para encontrar huecos libres en común **sin compartir el horario de nadie**.
-Cada persona introduce su semana tipo y KONOK solo muestra los huecos en los que pueden todas.
+Cada persona introduce su semana base y KONOK solo muestra los huecos en los que pueden todas.
 
 Proyecto de TFG de 2º de DAM.
 

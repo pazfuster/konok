@@ -14,7 +14,7 @@ describe('Huecos (e2e)', () => {
   let grupoId: string;
   let actividadDeAna: { id: string };
 
-  // Pone la semana tipo de una usuaria: el lunes, de "desde" a "hasta"
+  // Pone la semana base de una usuaria: el lunes, de "desde" a "hasta"
   async function ocuparLunes(
     usuaria: Usuaria,
     nombre: string,

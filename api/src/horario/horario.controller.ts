@@ -25,13 +25,13 @@ import { HorarioService } from './horario.service';
 export class HorarioController {
   constructor(private readonly horarioService: HorarioService) {}
 
-  // GET /horario -> mi semana tipo
+  // GET /horario -> mi semana base
   @Get()
   leer(@UsuariaActual() yo: Usuaria) {
     return this.horarioService.leer(yo.id);
   }
 
-  // PUT /horario/franjas -> guarda mi semana tipo entera
+  // PUT /horario/franjas -> guarda mi semana base entera
   @Put('franjas')
   guardarFranjas(
     @UsuariaActual() yo: Usuaria,

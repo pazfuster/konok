@@ -11,7 +11,7 @@ import {
 import { Usuaria } from '../usuarias/usuaria.entity';
 import { Actividad } from './actividad.entity';
 
-// Media hora ocupada de la semana tipo. PRIVADA: solo la ve su dueña.
+// Media hora ocupada de la semana base. PRIVADA: solo la ve su dueña.
 // Lo que no está guardado aquí se considera tiempo libre.
 @Entity('franjas_ocupadas')
 // Una usuaria no puede tener dos veces la misma franja

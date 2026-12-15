@@ -119,3 +119,26 @@ ion-segment {
   gap: 8px;
   margin-bottom: 10px;
 }
+
+// "Semana base" en lavanda: ahí solo están tus cosas (sin quedadas).
+// Seleccionada, pasa a tinta oscura para que se vea bien dónde estás.
+.boton-base {
+  --background: #e4e1f7;
+  --background-hover: #d6d1f2;
+  --color: #1b1a3a;
+  --color-checked: #ffffff;
+  --indicator-color: #1b1a3a;
+  --border-radius: 8px;
+  margin-right: 6px;
+  font-weight: 700;
+
+  ion-icon {
+    vertical-align: -2px;
+  }
+}
+
+// La explicación de la semana base, del mismo lavanda que su botón
+.nota-base {
+  background: #e4e1f7;
+  color: #1b1a3a;
+}

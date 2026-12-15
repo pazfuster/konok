@@ -22,7 +22,7 @@ import {
   ModalController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, brushOutline } from 'ionicons/icons';
+import { add, brushOutline, personOutline } from 'ionicons/icons';
 
 import type { ResultadoActividad } from '../../componentes/actividad-modal/actividad-modal.component';
 import { ActividadModalComponent } from '../../componentes/actividad-modal/actividad-modal.component';
@@ -103,7 +103,7 @@ export class MiHorarioPage implements ViewWillEnter {
   );
 
   // ---------- Ver una semana concreta con mis quedadas ----------
-  // null = la semana tipo (se puede pintar); 0 = esta semana, 1, 2, 3 = las siguientes
+  // null = la semana base (se puede pintar); 0 = esta semana, 1, 2, 3 = las siguientes
   readonly semanaVista = signal<number | null>(null);
   readonly lunesDeCadaSemana = [0, 1, 2, 3].map((i) => sumarDias(lunesDe(hoyEnMadrid()), 7 * i));
   readonly rangoSemana = rangoSemana;
@@ -133,14 +133,14 @@ export class MiHorarioPage implements ViewWillEnter {
       }));
   });
 
-  // ¿La semana que se ve tiene cambios respecto a la semana tipo?
+  // ¿La semana que se ve tiene cambios respecto a la semana base?
   readonly semanaConCambios = computed(() => {
     const vista = this.semanaVista();
     return vista !== null && this.cambiosDe(this.cambios(), this.lunesDeCadaSemana[vista]).length > 0;
   });
 
   cambiarSemana(valor: string) {
-    this.semanaVista.set(valor === 'tipo' ? null : Number(valor));
+    this.semanaVista.set(valor === 'base' ? null : Number(valor));
   }
 
   // La fecha de un día (1 = lunes) de la semana que se ve
@@ -149,7 +149,7 @@ export class MiHorarioPage implements ViewWillEnter {
   }
 
   // Qué actividad hay en una media hora de lo que se ve: en una semana
-  // concreta manda el cambio (si lo hay) y si no, la semana tipo
+  // concreta manda el cambio (si lo hay) y si no, la semana base
   valorEn(dia: number, minuto: number) {
     const vista = this.semanaVista();
     if (vista !== null) {
@@ -165,7 +165,7 @@ export class MiHorarioPage implements ViewWillEnter {
     return minuto < desde || minuto >= hasta;
   }
 
-  // "Deshacer": la semana que se ve vuelve a ser como la semana tipo
+  // "Deshacer": la semana que se ve vuelve a ser como la semana base
   deshacerSemana() {
     const vista = this.semanaVista();
     if (vista === null) return;
@@ -211,7 +211,7 @@ export class MiHorarioPage implements ViewWillEnter {
   private modo: 'poner' | 'quitar' | null = null;
 
   constructor() {
-    addIcons({ add, brushOutline });
+    addIcons({ add, brushOutline, personOutline });
   }
 
   async ionViewWillEnter() {
@@ -312,7 +312,7 @@ export class MiHorarioPage implements ViewWillEnter {
 
     const vista = this.semanaVista();
     if (vista === null) {
-      // Semana tipo: se cambia para todas las semanas
+      // Semana base: se cambia para todas las semanas
       this.semana.update((s) => {
         const copia = { ...s };
         if (nuevo) copia[clave] = nuevo;
@@ -321,7 +321,7 @@ export class MiHorarioPage implements ViewWillEnter {
       });
     } else {
       // Una semana concreta: se guarda como cambio solo de esa fecha.
-      // Si queda igual que la semana tipo, ya no hace falta el cambio.
+      // Si queda igual que la semana base, ya no hace falta el cambio.
       const fecha = `${this.fechaDe(vista, dia)}-${minuto}`;
       this.cambios.update((c) => {
         const copia = { ...c };

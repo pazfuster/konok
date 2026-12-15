@@ -11,7 +11,7 @@ import {
 import { Usuaria } from '../usuarias/usuaria.entity';
 import { Actividad } from './actividad.entity';
 
-// Un cambio en una semana concreta respecto a la semana tipo
+// Un cambio en una semana concreta respecto a la semana base
 // ("solo esta semana"). PRIVADO, como las franjas.
 //  - con actividad: esa media hora está ocupada esa fecha
 //  - sin actividad (null): esa media hora está libre esa fecha
@@ -28,7 +28,7 @@ export class CambioSemana {
   @Column({ type: 'smallint' })
   minutoInicio: number;
 
-  // Si se borra la actividad, el cambio desaparece y vuelve la semana tipo
+  // Si se borra la actividad, el cambio desaparece y vuelve la semana base
   @Index()
   @Column({ type: 'uuid', nullable: true })
   actividadId: string | null;

@@ -61,7 +61,7 @@ describe('Semanas concretas, disponibilidad, colores y renovar (e2e)', () => {
       ).body.id as string;
     clase = await actividad(ana);
     deBea = await actividad(bea);
-    // Semana tipo de Ana: los lunes ocupada de 8:00 a 10:00
+    // Semana base de Ana: los lunes ocupada de 8:00 a 10:00
     await como(app, ana)
       .put('/horario/franjas')
       .send({
@@ -86,7 +86,7 @@ describe('Semanas concretas, disponibilidad, colores y renovar (e2e)', () => {
         { fecha: LUNES, minutoInicio: 1200, actividadId: clase }, // ocupada
       ]).expect(200);
       expect(res.body.cambios).toHaveLength(2);
-      // la semana tipo no cambia
+      // la semana base no cambia
       expect(res.body.franjas).toHaveLength(4);
 
       expect((await huecosDelLunes(bea)).huecos).toEqual([
