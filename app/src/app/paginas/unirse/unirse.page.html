@@ -9,14 +9,14 @@
     } } @else if (sinSesion()) {
     <!-- Sin sesión: no sabemos aún de qué grupo es (la API solo lo dice a
          quien ya está dentro). Elige cómo entrar. -->
-    <p class="lema">Te han invitado a un grupo para encontrar huecos libres en común.</p>
+    <p class="lema">Te han invitado a encontrar huecos libres en común.</p>
 
     <ion-list inset="true" class="sin-cuenta">
       <ion-item>
         <ion-input
           label="Tu nombre"
           labelPlacement="stacked"
-          placeholder="Como te conocen en el grupo"
+          placeholder="Como te conocen"
           [maxlength]="40"
           autocomplete="given-name"
           [value]="nombre()"
@@ -35,18 +35,19 @@
     <p class="suave separador">o</p>
     <ion-button expand="block" shape="round" fill="outline" (click)="conGoogle()">Entrar con Google</ion-button>
     <p class="suave pie">Con Google puedes volver desde cualquier móvil y crear tus propios grupos.</p>
-    } @else if (vista(); as v) {
+    } @else if (vista(); as v) { @if (v.grupo.maxPersonas === 2) {
+    <p class="lema"><strong>{{ v.grupo.creadora }}</strong> quiere encontrar huecos libres contigo.</p>
+    } @else {
     <p class="lema">
       <strong>{{ v.grupo.creadora }}</strong> te invita al grupo<br />
       <span class="titulo grupo" [style.background]="v.grupo.color">{{ v.grupo.nombre }}</span>
     </p>
     <p class="suave">{{ v.grupo.numMiembros }} de {{ v.grupo.maxPersonas }} personas</p>
-
-    @if (v.yaSoyMiembro) {
-    <ion-button expand="block" shape="round" (click)="unirme()">Ya estás dentro: ir al grupo</ion-button>
+    } @if (v.yaSoyMiembro) {
+    <ion-button expand="block" shape="round" (click)="unirme()">Ya estás dentro: ver vuestros huecos</ion-button>
     } @else {
     <ion-button expand="block" shape="round" [disabled]="uniendo()" (click)="unirme()">Unirme</ion-button>
-    <p class="suave pie">Al unirte, el grupo verá tu nombre y los huecos que tengáis en común. Nunca tu horario.</p>
+    <p class="suave pie">Al unirte, se verán tu nombre y los huecos que tengáis en común. Nunca tu horario.</p>
     } } @else {
     <ion-spinner />
     }

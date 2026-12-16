@@ -21,9 +21,13 @@
       <ion-icon slot="start" name="copy-outline" aria-hidden="true" />
       Copiar enlace
     </ion-button>
-    <p class="nota">
-      Sirve para entrar en «{{ nombreGrupo }}» ({{ maxPersonas }} personas como máximo) y caduca en 7 días. Puedes
-      anularlo desde el grupo. Solo tú puedes invitar a más gente.
-    </p>
+    @if (maxPersonas === 2) {
+      <p class="nota">Solo puede usarlo una persona y caduca en 7 días. Puedes anularlo desde su pantalla.</p>
+    } @else {
+      <p class="nota">
+        Sirve para entrar en «{{ nombreGrupo }}» ({{ maxPersonas }} personas como máximo) y caduca en 7 días. Puedes
+        anularlo desde el grupo. Solo tú puedes invitar a más gente.
+      </p>
+    }
   </div>
 </ion-content>

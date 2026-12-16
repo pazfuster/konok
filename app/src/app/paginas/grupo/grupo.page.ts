@@ -31,9 +31,11 @@ import {
   numeroDeDia,
   pasadoHasta,
   rangoSemana,
+  textoInvitacion,
 } from '../../core/formato';
 import type {
   DuracionVinculo,
+  Grupo,
   GrupoDetalle,
   Hueco,
   Huecos,
@@ -260,7 +262,7 @@ export class GrupoPage implements ViewWillEnter {
 
   // En el móvil abre el menú de compartir; si no hay, copia el enlace
   async compartir(invitacion: Invitacion) {
-    const texto = `Únete a «${this.grupo()?.nombre}» en KONOK para ver cuándo podemos quedar:`;
+    const texto = textoInvitacion(this.grupo()?.nombre ?? '', this.grupo()?.maxPersonas ?? 0);
     if (navigator.share) {
       try {
         await navigator.share({ title: 'KONOK', text: texto, url: invitacion.enlace });
@@ -288,13 +290,14 @@ export class GrupoPage implements ViewWillEnter {
   async salirOBorrar() {
     const grupo = this.grupo();
     if (!grupo) return;
-    const seguro = grupo.soyCreadora
-      ? await this.avisos.confirmar('Borrar grupo', 'Se borrará para todo el mundo, con sus quedadas.', 'Borrar')
-      : await this.avisos.confirmar(
-          'Salir del grupo',
-          'Se borrarán tus respuestas y tus quedadas en este grupo.',
-          'Salir',
-        );
+    const consecuencia = grupo.soyCreadora
+      ? `Se borrará para ${grupo.esPersona ? 'las dos' : 'todo el mundo'}, con sus quedadas.`
+      : 'Se borrarán tus respuestas y tus quedadas.';
+    const seguro = await this.avisos.confirmar(
+      this.textoSalir(grupo),
+      consecuencia,
+      grupo.soyCreadora ? 'Borrar' : 'Salir',
+    );
     if (!seguro) return;
     try {
       await (grupo.soyCreadora ? this.api.borrarGrupo(grupo.id) : this.api.salirDelGrupo(grupo.id));
@@ -303,6 +306,12 @@ export class GrupoPage implements ViewWillEnter {
     } catch (error) {
       await this.avisos.error(error);
     }
+  }
+
+  // El botón de salir y el título de su confirmación
+  textoSalir(g: Grupo) {
+    if (g.esPersona) return g.soyCreadora ? 'Borrar vínculo' : 'Salir del vínculo';
+    return g.soyCreadora ? 'Borrar grupo' : 'Salir del grupo';
   }
 
   // ---------- Mi color y renovar ----------
@@ -319,7 +328,7 @@ export class GrupoPage implements ViewWillEnter {
   // La creadora elige cuánto más dura, contando desde hoy
   async renovar() {
     const alerta = await this.alertas.create({
-      header: 'Renovar grupo',
+      header: this.grupo()?.esPersona ? 'Renovar' : 'Renovar grupo',
       message: 'Elige cuánto durará a partir de hoy. Se mantienen las personas y las quedadas.',
       inputs: [
         { type: 'radio', label: '1 mes', value: '1m' },
@@ -337,7 +346,7 @@ export class GrupoPage implements ViewWillEnter {
     if (role !== 'confirm' || !data) return;
     try {
       this.grupo.set(await this.api.renovarGrupo(this.id(), data.values));
-      await this.avisos.exito('Grupo renovado');
+      await this.avisos.exito(this.grupo()?.esPersona ? 'Renovado' : 'Grupo renovado');
     } catch (error) {
       await this.avisos.error(error);
     }

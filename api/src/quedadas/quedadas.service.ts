@@ -17,6 +17,7 @@ import {
 import { AvisosService } from '../avisos/avisos.service';
 import { Grupo } from '../grupos/grupo.entity';
 import { Miembro } from '../grupos/miembro.entity';
+import { nombreParaMi } from '../grupos/persona';
 import { cabeEnUnHueco, sumarDias } from '../huecos/calcular-huecos';
 import { HuecosService } from '../huecos/huecos.service';
 import { ahoraEnMadrid } from '../huecos/zona-horaria';
@@ -232,7 +233,7 @@ export class QuedadasService {
       id: q.id,
       grupo: {
         id: q.grupo.id,
-        nombre: q.grupo.nombre,
+        nombre: nombreParaMi(q.grupo, q.grupo.miembros, yoId),
         // el color con el que yo veo el grupo, si he elegido uno
         color:
           q.grupo.miembros.find((m) => m.usuariaId === yoId)?.color ??

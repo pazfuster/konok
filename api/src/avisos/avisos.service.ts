@@ -9,6 +9,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Between, In, LessThan, MoreThan, Repository } from 'typeorm';
 import { Grupo } from '../grupos/grupo.entity';
 import { Miembro } from '../grupos/miembro.entity';
+import { esPersona, nombreParaMi } from '../grupos/persona';
 import { ZONA_HORARIA } from '../huecos/zona-horaria';
 import { Quedada } from '../quedadas/quedada.entity';
 import { Usuaria } from '../usuarias/usuaria.entity';
@@ -164,7 +165,9 @@ export class AvisosService implements OnApplicationBootstrap {
       if (grupo.creadoraId === usuariaId) return;
       const nueva = await this.usuarias.findOneByOrFail({ id: usuariaId });
       await this.crear([grupo.creadoraId], TipoAviso.NUEVA_MIEMBRO, {
-        texto: `${nueva.nombre} ha entrado en ${grupo.nombre}`,
+        texto: esPersona(grupo)
+          ? `${nueva.nombre} ha aceptado tu invitación`
+          : `${nueva.nombre} ha entrado en ${grupo.nombre}`,
         detalle: 'Ya podéis ver vuestros huecos en común',
         grupoId,
       });
@@ -198,7 +201,7 @@ export class AvisosService implements OnApplicationBootstrap {
           new Date(ahora.getTime() + DIAS_AVISO_CADUCIDAD * DIA),
         ),
       },
-      relations: { miembros: true },
+      relations: { miembros: { usuaria: true } },
     });
     let caducidad = 0;
     for (const grupo of grupos) {
@@ -211,17 +214,18 @@ export class AvisosService implements OnApplicationBootstrap {
         day: 'numeric',
         month: 'long',
       }).format(grupo.caducaEn);
-      caducidad += await this.crear(
-        grupo.miembros
-          .map((m) => m.usuariaId)
-          .filter((id) => !yaAvisadas.has(id)),
-        TipoAviso.CADUCA,
-        {
-          texto: `${grupo.nombre} caduca pronto`,
+      // Uno a uno, porque en un vínculo de dos cada una ve el nombre de la otra
+      for (const { usuariaId } of grupo.miembros) {
+        if (yaAvisadas.has(usuariaId)) continue;
+        const nombre = nombreParaMi(grupo, grupo.miembros, usuariaId);
+        caducidad += await this.crear([usuariaId], TipoAviso.CADUCA, {
+          texto: esPersona(grupo)
+            ? `Tu vínculo con ${nombre} caduca pronto`
+            : `${nombre} caduca pronto`,
           detalle: `El ${fecha} se borrará con sus quedadas. Quien lo creó puede renovarlo.`,
           grupoId: grupo.id,
-        },
-      );
+        });
+      }
     }
 
     // 2. Quien no ha cambiado su horario en un mes (como mucho uno al mes)
@@ -291,7 +295,13 @@ export class AvisosService implements OnApplicationBootstrap {
   }
 
   private detalleQuedada(grupo: Grupo, quedada: Quedada) {
-    return `${grupo.nombre} · ${textoQuedada(quedada.fecha, quedada.minutoInicio, quedada.duracionMinutos)}`;
+    const cuando = textoQuedada(
+      quedada.fecha,
+      quedada.minutoInicio,
+      quedada.duracionMinutos,
+    );
+    // En un vínculo de dos, el texto del aviso ya dice quién es
+    return esPersona(grupo) ? cuando : `${grupo.nombre} · ${cuando}`;
   }
 
   private async idsAvisadas(where: Parameters<Repository<Aviso>['findBy']>[0]) {

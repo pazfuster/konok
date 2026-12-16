@@ -57,26 +57,25 @@
   </a>
   }
 
-  <h2 class="seccion">Grupos</h2>
-  @if (lista.length > 0) {
+  <!-- Dos listas: los grupos y los vínculos con una sola persona -->
+  @for (s of secciones(); track s.titulo) {
+  <h2 class="seccion">{{ s.titulo }}</h2>
   <div class="tarjeta">
-    @for (g of lista; track g.id) {
+    @for (g of s.lista; track g.id) {
     <a class="fila" [routerLink]="['/inicio/grupos', g.id]">
       <span class="avatar" [style.background]="g.color" aria-hidden="true">{{ g.nombre.charAt(0).toUpperCase() }}</span>
       <span class="texto">
         <b>{{ g.nombre }}</b>
-        <span class="suave"
-          >{{ g.numMiembros }} {{ g.numMiembros === 1 ? 'persona' : 'personas' }}{{ textoHuecos(g) }}</span
-        >
+        <span class="suave">{{ subtitulo(g) }}</span>
       </span>
       <ion-icon name="chevron-forward" aria-hidden="true" />
     </a>
     }
   </div>
-  } @else {
+  } @if (lista.length === 0) {
   <div class="tarjeta empezar">
     <b>Invita a alguien para ver vuestros huecos</b>
-    <p class="suave">Toca «Invitar», ponle nombre al grupo y comparte el enlace por WhatsApp o donde quieras.</p>
+    <p class="suave">Toca «Invitar», elige si es una persona o un grupo y comparte el enlace por donde quieras.</p>
   </div>
   } } @else {
   <div class="vacio"><ion-spinner /></div>

@@ -14,6 +14,7 @@ import { Invitacion } from './invitacion.entity';
 import { Quedada } from '../quedadas/quedada.entity';
 import { Respuesta } from '../quedadas/respuesta.entity';
 import { Miembro } from './miembro.entity';
+import { esPersona, laOtra, nombreParaMi } from './persona';
 import { AvisosService } from '../avisos/avisos.service';
 import { Usuaria } from '../usuarias/usuaria.entity';
 
@@ -107,11 +108,18 @@ export class GruposService {
     });
     const colores = new Map(mios.map((m) => [m.grupoId, m.color]));
 
+    // 4) En los vínculos de dos, quién es la otra persona (para su nombre)
+    const deDos = await this.miembros.find({
+      where: { grupoId: In(grupos.filter(esPersona).map((g) => g.id)) },
+      relations: { usuaria: true },
+    });
+
     return grupos.map((g) =>
       this.resumen(
         { ...g, numMiembros: totales.get(g.id) ?? 0 },
         usuariaId,
         colores.get(g.id),
+        deDos.filter((m) => m.grupoId === g.id),
       ),
     );
   }
@@ -153,6 +161,7 @@ export class GruposService {
         { ...grupo, numMiembros: miembros.length },
         usuariaId,
         miembros.find((m) => m.usuariaId === usuariaId)?.color,
+        miembros,
       ),
       miembros: miembros
         .map((m) => ({
@@ -369,10 +378,15 @@ export class GruposService {
     grupo: Grupo & { numMiembros?: number },
     usuariaId: string,
     miColor?: string | null,
+    miembros: Miembro[] = [],
   ) {
     return {
       id: grupo.id,
-      nombre: grupo.nombre,
+      nombre: nombreParaMi(grupo, miembros, usuariaId),
+      esPersona: esPersona(grupo),
+      // En un vínculo de dos: la otra persona ha entrado sin cuenta
+      sinCuenta:
+        esPersona(grupo) && laOtra(miembros, usuariaId)?.email === null,
       color: miColor ?? grupo.color, // el mío, si he elegido uno
       maxPersonas: grupo.maxPersonas,
       numMiembros: grupo.numMiembros,

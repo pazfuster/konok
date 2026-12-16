@@ -13,6 +13,7 @@ import { addIcons } from 'ionicons';
 import { copyOutline, shareSocialOutline } from 'ionicons/icons';
 
 import { AvisosService } from '../../core/avisos.service';
+import { textoInvitacion } from '../../core/formato';
 
 // Se abre al crear un enlace de invitación: para copiarlo o compartirlo
 @Component({
@@ -50,7 +51,7 @@ export class EnlaceListoModalComponent {
     try {
       await navigator.share({
         title: 'KONOK',
-        text: `Únete a «${this.nombreGrupo}» en KONOK para ver cuándo podemos quedar:`,
+        text: textoInvitacion(this.nombreGrupo, this.maxPersonas),
         url: this.enlace,
       });
     } catch {

@@ -116,3 +116,9 @@ export function haceCuanto(iso: string, ahora = new Date()) {
   const dias = Math.floor(horas / 24);
   return dias === 1 ? 'ayer' : `hace ${dias} días`;
 }
+
+// El mensaje que acompaña al enlace de invitación al compartirlo
+export function textoInvitacion(nombreGrupo: string, maxPersonas: number) {
+  const aDonde = maxPersonas === 2 ? 'Conéctate conmigo' : `Únete a «${nombreGrupo}»`;
+  return `${aDonde} en KONOK para ver cuándo podemos quedar:`;
+}

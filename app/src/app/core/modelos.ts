@@ -56,7 +56,9 @@ export type DuracionVinculo = '1s' | '1m' | '3m' | '6m' | '1a';
 
 export interface Grupo {
   id: string;
-  nombre: string;
+  nombre: string; // en un vínculo de dos, el de la otra persona
+  esPersona: boolean; // vínculo de dos: sale en "Personas"
+  sinCuenta: boolean; // la otra persona del vínculo entró sin cuenta
   color: string;
   maxPersonas: number;
   numMiembros: number;

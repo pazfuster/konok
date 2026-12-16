@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-button (click)="cancelar()">Cancelar</ion-button>
     </ion-buttons>
-    <ion-title>Nuevo grupo</ion-title>
+    <ion-title>Invitar</ion-title>
     <ion-buttons slot="end">
       <ion-button strong="true" [disabled]="!valido()" (click)="crear()">Crear</ion-button>
     </ion-buttons>
@@ -11,31 +11,38 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <ion-segment [value]="tipo()" (ionChange)="tipo.set($any($event.detail.value))">
+    <ion-segment-button value="persona">Una persona</ion-segment-button>
+    <ion-segment-button value="grupo">Un grupo</ion-segment-button>
+  </ion-segment>
+
   <ion-list inset="true">
     <ion-item>
       <ion-input
-        label="Nombre"
+        [label]="tipo() === 'persona' ? '¿A quién invitas?' : 'Nombre del grupo'"
         labelPlacement="stacked"
-        placeholder="Amigas, Familia, Equipo..."
+        [placeholder]="tipo() === 'persona' ? 'Su nombre' : 'Amigas, Familia, Equipo...'"
         maxlength="40"
         [value]="nombre()"
         (ionInput)="nombre.set($event.detail.value ?? '')"
       />
     </ion-item>
-    <ion-item>
-      <ion-input
-        label="Máximo de personas (2 a 30)"
-        labelPlacement="stacked"
-        type="number"
-        min="2"
-        max="30"
-        [value]="maxPersonas()"
-        (ionInput)="maxPersonas.set(+($event.detail.value ?? 0))"
-      />
-    </ion-item>
+    @if (tipo() === 'grupo') {
+      <ion-item>
+        <ion-input
+          label="Máximo de personas (3 a 30)"
+          labelPlacement="stacked"
+          type="number"
+          min="3"
+          max="30"
+          [value]="maxPersonas()"
+          (ionInput)="maxPersonas.set(+($event.detail.value ?? 0))"
+        />
+      </ion-item>
+    }
   </ion-list>
 
-  <p class="suave">¿Cuánto dura el grupo? Al terminar, se borra con todos sus datos.</p>
+  <p class="suave">¿Cuánto dura? Al terminar, se borra con todos sus datos.</p>
   <ion-segment [value]="duracion()" (ionChange)="duracion.set($any($event.detail.value))">
     @for (d of duraciones; track d.valor) {
       <ion-segment-button [value]="d.valor">{{ d.texto }}</ion-segment-button>

@@ -17,7 +17,7 @@ import {
 import type { DuracionVinculo, NuevoGrupo } from '../../core/modelos';
 import { PALETA } from '../../core/paleta';
 
-// Ventana para crear un grupo. Devuelve los datos (o nada si cancela).
+// Ventana para crear un grupo o un vínculo con una sola persona. Devuelve los datos (o nada si cancela).
 @Component({
   selector: 'app-nuevo-grupo-modal',
   templateUrl: 'nuevo-grupo-modal.component.html',
@@ -48,14 +48,16 @@ export class NuevoGrupoModalComponent {
     { valor: '1a', texto: '1 año' },
   ];
 
+  readonly tipo = signal<'persona' | 'grupo'>('persona');
   readonly nombre = signal('');
   readonly duracion = signal<DuracionVinculo>('1m');
-  readonly maxPersonas = signal(6);
+  readonly maxPersonas = signal(6); // solo para los grupos
   readonly color = signal(PALETA[Math.floor(Math.random() * PALETA.length)]);
 
   readonly valido = computed(() => {
+    if (!this.nombre().trim()) return false;
     const n = this.maxPersonas();
-    return this.nombre().trim().length > 0 && Number.isInteger(n) && n >= 2 && n <= 30;
+    return this.tipo() === 'persona' || (Number.isInteger(n) && n >= 3 && n <= 30);
   });
 
   cancelar() {
@@ -67,7 +69,8 @@ export class NuevoGrupoModalComponent {
     const datos: NuevoGrupo = {
       nombre: this.nombre().trim(),
       duracion: this.duracion(),
-      maxPersonas: this.maxPersonas(),
+      // Un vínculo con una persona es un grupo de 2
+      maxPersonas: this.tipo() === 'persona' ? 2 : this.maxPersonas(),
       color: this.color(),
     };
     void this.ventana.dismiss(datos);

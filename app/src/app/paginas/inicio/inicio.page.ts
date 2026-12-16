@@ -67,6 +67,15 @@ export class InicioPage implements ViewWillEnter {
   readonly invitada = computed(() => this.auth.usuaria()?.invitada ?? false);
   readonly nombre = computed(() => this.auth.usuaria()?.nombre.split(' ')[0] ?? '');
 
+  // Las listas de la pantalla, sin las que están vacías
+  readonly secciones = computed(() => {
+    const todos = this.grupos() ?? [];
+    return [
+      { titulo: 'Grupos', lista: todos.filter((g) => !g.esPersona) },
+      { titulo: 'Personas', lista: todos.filter((g) => g.esPersona) },
+    ].filter((s) => s.lista.length > 0);
+  });
+
   // La primera quedada a la que voy (o que he propuesto)
   readonly proxima = computed<Quedada | null>(
     () => this.quedadas()?.proximas.find((q) => q.miRespuesta === 'voy' || q.soyProponente) ?? null,
@@ -119,11 +128,21 @@ export class InicioPage implements ViewWillEnter {
     this.huecosPorGrupo.set(Object.fromEntries(cuentas));
   }
 
-  textoHuecos(grupo: Grupo) {
+  // La línea gris: "5 personas · 7 huecos de 2 h esta semana"
+  subtitulo(g: Grupo) {
+    if (g.esPersona && g.numMiembros < 2) return 'Todavía no ha aceptado la invitación';
+    const partes: string[] = [];
+    if (!g.esPersona) partes.push(`${g.numMiembros} ${g.numMiembros === 1 ? 'persona' : 'personas'}`);
+    if (g.sinCuenta) partes.push('Invitada sin cuenta');
+    partes.push(this.textoHuecos(g));
+    return partes.filter(Boolean).join(' · ');
+  }
+
+  private textoHuecos(grupo: Grupo) {
     const n = this.huecosPorGrupo()[grupo.id];
-    if (n === undefined || n < 0) return '';
-    if (n === 0) return ' · sin huecos de 2 h esta semana';
-    return ` · ${n} ${n === 1 ? 'hueco' : 'huecos'} de 2 h esta semana`;
+    if (n === undefined || n < 0) return ''; // aún no se sabe
+    if (n === 0) return 'Sin huecos de 2 h esta semana';
+    return `${n} ${n === 1 ? 'hueco' : 'huecos'} de 2 h esta semana`;
   }
 
   fecha(q: Quedada) {
@@ -134,7 +153,7 @@ export class InicioPage implements ViewWillEnter {
     return `${horaTexto(q.minutoInicio)} – ${horaTexto(q.minutoInicio + q.duracionMinutos)}`;
   }
 
-  // El botón "Invitar": crea un grupo y su primer enlace, listo para enviar
+  // El botón "Invitar": crea un grupo (o un vínculo de dos) y su primer enlace, listo para enviar
   async invitar() {
     const modal = await this.modales.create({ component: NuevoGrupoModalComponent });
     await modal.present();
