@@ -7,6 +7,7 @@ import {
   horaTexto,
   hoyEnMadrid,
   lunesDe,
+  pasadoHasta,
   rangoSemana,
   sumarDias,
 } from './formato';
@@ -37,6 +38,15 @@ describe('formato', () => {
   it('hoyEnMadrid usa la hora de España', () => {
     // 23:30 en UTC el 31 de diciembre ya es 1 de enero en Madrid
     expect(hoyEnMadrid(new Date('2026-12-31T23:30:00Z'))).toBe('2027-01-01');
+  });
+
+  it('pasadoHasta: días pasados, hoy y días futuros', () => {
+    const ahora = new Date('2026-12-15T13:10:00Z'); // 14:10 en Madrid
+    expect(pasadoHasta('2026-12-14', ahora)).toBe(1440);
+    expect(pasadoHasta('2026-12-15', ahora)).toBe(870); // hasta las 14:30
+    expect(pasadoHasta('2026-12-16', ahora)).toBe(0);
+    // A las 14:30 en punto, la franja de 14:30 todavía vale
+    expect(pasadoHasta('2026-12-15', new Date('2026-12-15T13:30:00Z'))).toBe(870);
   });
 
   it('sumarDias cambia de mes y de año', () => {

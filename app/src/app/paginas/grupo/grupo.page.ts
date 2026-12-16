@@ -23,7 +23,15 @@ import { FilaQuedadaComponent } from '../../componentes/fila-quedada/fila-quedad
 import { ProponerModalComponent } from '../../componentes/proponer-modal/proponer-modal.component';
 import { ApiService } from '../../core/api.service';
 import { AvisosService } from '../../core/avisos.service';
-import { diaDeInstante, diasEntre, duracionTexto, horaTexto, numeroDeDia, rangoSemana } from '../../core/formato';
+import {
+  diaDeInstante,
+  diasEntre,
+  duracionTexto,
+  horaTexto,
+  numeroDeDia,
+  pasadoHasta,
+  rangoSemana,
+} from '../../core/formato';
 import type {
   DuracionVinculo,
   GrupoDetalle,
@@ -40,7 +48,7 @@ const HORAS = Array.from({ length: 8 }, (_, i) => 480 + i * 120); // 8:00, 10:00
 
 // Un rectángulo dentro de la cuadrícula
 interface Bloque {
-  clase: 'hueco' | 'corto' | 'falta-una' | 'quedada';
+  clase: 'hueco' | 'corto' | 'falta-una' | 'quedada' | 'pasado';
   dia: number; // 0 = lunes
   inicio: number;
   fin: number;
@@ -113,6 +121,11 @@ export class GrupoPage implements ViewWillEnter {
     const bloques: Bloque[] = [];
 
     semana.dias.forEach((d, dia) => {
+      // Lo que ya ha pasado va en gris liso, para no confundirlo con "ocupada"
+      const pasado = pasadoHasta(d.fecha);
+      if (pasado > 480) {
+        bloques.push({ clase: 'pasado', dia, inicio: 480, fin: pasado, texto: '' });
+      }
       for (const h of d.huecos) {
         const largo = h.fin - h.inicio;
         const vale = largo >= minimo; // los cortos se ven apagados
@@ -151,6 +164,9 @@ export class GrupoPage implements ViewWillEnter {
     }
     return bloques;
   });
+
+  // ¿Hay horas pasadas a la vista? (solo en la semana actual)
+  readonly hayPasado = computed(() => this.bloques().some((b) => b.clase === 'pasado'));
 
   // Cuántos huecos valen con el filtro elegido
   readonly cuantosHuecos = computed(() => this.bloques().filter((b) => b.clase === 'hueco').length);

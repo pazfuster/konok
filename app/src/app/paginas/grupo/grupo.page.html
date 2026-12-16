@@ -80,6 +80,9 @@
     <span><i class="muestra-falta"></i>Falta 1 persona</span>
     }
     <span><i class="muestra-ocupada"></i>Alguien ocupada</span>
+    @if (hayPasado()) {
+    <span><i class="muestra-pasado"></i>Ya ha pasado</span>
+    }
     <span><i class="muestra-quedada"></i>Quedada</span>
   </div>
   } @else {

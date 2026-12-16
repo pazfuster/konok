@@ -111,6 +111,13 @@
     opacity: 0.35;
   }
 
+  // Horas que ya han pasado: cubre todo el ancho del día, sin rayas
+  &.pasado {
+    margin: 0;
+    border-radius: 8px;
+    background: var(--konok-raya-2);
+  }
+
   &.falta-una {
     background: var(--konok-tarjeta);
     color: var(--konok-suave);
@@ -137,6 +144,10 @@
 
   .muestra-ocupada {
     background: repeating-linear-gradient(135deg, var(--konok-raya-1) 0 4px, var(--konok-raya-2) 4px 6px);
+  }
+
+  .muestra-pasado {
+    background: var(--konok-raya-2);
   }
 
   .muestra-quedada {

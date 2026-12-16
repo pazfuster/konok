@@ -15,6 +15,13 @@ import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 import { sesionCaducadaInterceptor } from './app/core/sesion-caducada.interceptor';
 
+// Al volver de Google, Netlify puede arrastrar ?state=...&code=... a la
+// dirección. Es un código ya usado: lo quitamos para que no quede a la vista.
+const parametros = new URLSearchParams(location.search);
+if (parametros.has('code') && parametros.has('state')) {
+  history.replaceState(null, '', location.pathname);
+}
+
 // Arranca la app con sus "proveedores": las piezas que usa toda la app
 bootstrapApplication(AppComponent, {
   providers: [

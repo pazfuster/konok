@@ -61,6 +61,23 @@ export function hoyEnMadrid(instante = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: ZONA }).format(instante);
 }
 
+// Hasta qué minuto de ese día ya ha pasado el tiempo, en medias horas enteras.
+// A las 14:10 de hoy -> 870 (14:30). Un día pasado -> 1440. Uno futuro -> 0.
+// Es la misma regla que usa el servidor para no ofrecer huecos en el pasado.
+export function pasadoHasta(fecha: string, instante = new Date()) {
+  const hoy = hoyEnMadrid(instante);
+  if (fecha < hoy) return 1440;
+  if (fecha > hoy) return 0;
+  const hora = new Intl.DateTimeFormat('en-GB', {
+    timeZone: ZONA,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(instante);
+  const [horas, minutos] = hora.split(':').map(Number);
+  return Math.ceil((horas * 60 + minutos) / 30) * 30;
+}
+
 // '2026-12-14' + 3 -> '2026-12-17'
 export function sumarDias(fecha: string, dias: number) {
   const dia = new Date(`${fecha}T00:00:00Z`);
