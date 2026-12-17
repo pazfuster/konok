@@ -1,0 +1,32 @@
+// Pantalla de carga, con el mismo logo que la pantalla de entrar
+.carga {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  background: var(--ion-background-color);
+}
+
+.logo {
+  margin: 0 0 24px;
+  font-size: 3.2rem;
+  letter-spacing: 0.15em;
+
+  // La N en coral, como en el logo
+  b {
+    color: var(--konok-coral);
+    font-weight: inherit;
+  }
+}
+
+// Altura fija: el logo no se mueve cuando cambia el texto
+.mensaje {
+  min-height: 3em;
+  margin: 16px 0 0;
+  line-height: 1.5;
+}

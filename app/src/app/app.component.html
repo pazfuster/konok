@@ -1,3 +1,17 @@
 <ion-app>
   <ion-router-outlet></ion-router-outlet>
+
+  @if (cargando()) {
+    <div class="carga" role="status">
+      <p class="titulo logo" aria-label="KONOK">KO<b>N</b>OK</p>
+      <ion-spinner aria-hidden="true" />
+      <p class="suave mensaje">
+        @if (tardaMucho()) {
+          Estamos despertando el servidor.<br />La primera vez puede tardar un minuto.
+        } @else {
+          Cargando…
+        }
+      </p>
+    </div>
+  }
 </ion-app>
