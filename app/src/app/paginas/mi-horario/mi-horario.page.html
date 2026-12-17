@@ -79,6 +79,13 @@
     cambiar el nombre o el color de una actividad, tócala otra vez.
   </p>
 
+  @if (proximaQuedada(); as p) {
+  <div class="nota con-boton">
+    <span>Tienes una quedada el {{ p.texto }}. Esa hora está bloqueada, pero se ve en su semana, no aquí.</span>
+    <ion-button size="small" fill="outline" (click)="semanaVista.set(p.semana)">Ver</ion-button>
+  </div>
+  }
+
   <!-- Horario rotativo: turnos, semanas alternas... Se guarda al momento -->
   <ion-list inset="true" class="rotacion">
     <ion-item>

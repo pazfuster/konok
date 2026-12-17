@@ -28,7 +28,7 @@ import type { ResultadoActividad } from '../../componentes/actividad-modal/activ
 import { ActividadModalComponent } from '../../componentes/actividad-modal/actividad-modal.component';
 import { ApiService } from '../../core/api.service';
 import { AvisosService } from '../../core/avisos.service';
-import { diasEntre, horaTexto, hoyEnMadrid, lunesDe, rangoSemana, sumarDias } from '../../core/formato';
+import { diasEntre, fechaLarga, horaTexto, hoyEnMadrid, lunesDe, rangoSemana, sumarDias } from '../../core/formato';
 import type { Actividad, CambioSemana, Disponibilidad, Horario, Quedada, Rotacion } from '../../core/modelos';
 
 // Clave de una franja: '0-1-480' = base A, lunes a las 8:00
@@ -137,6 +137,20 @@ export class MiHorarioPage implements ViewWillEnter {
         fila: (q.minutoInicio - 480) / 30 + 2, // la fila 1 es la de los días
         filas: q.duracionMinutos / 30,
       }));
+  });
+
+  // La próxima quedada a la que voy y en qué pestaña está (0 = esta semana).
+  // Sirve para avisar en la semana base, donde las quedadas no se pintan.
+  readonly proximaQuedada = computed(() => {
+    const hoy = hoyEnMadrid();
+    const proximas = this.misQuedadas()
+      .filter((q) => q.fecha >= hoy)
+      .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.minutoInicio - b.minutoInicio);
+    if (proximas.length === 0) return null;
+    const q = proximas[0];
+    const semana = Math.floor(diasEntre(this.lunesDeCadaSemana[0], q.fecha) / 7);
+    if (semana >= this.lunesDeCadaSemana.length) return null;
+    return { semana, texto: `${fechaLarga(q.fecha).toLowerCase()}, ${horaTexto(q.minutoInicio)}` };
   });
 
   // ¿La semana que se ve tiene cambios respecto a la semana base?
